@@ -97,6 +97,12 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-wa]");
   if (b) waLink(b.getAttribute("data-wa"));
 });
+/* Tombol Admin: delegasi dokumen sejak awal agar selalu hidup walau
+   bagian lain script bermasalah; openAdmin ter-hoist sebagai function. */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open-admin]");
+  if (b) { e.preventDefault(); openAdmin(); }
+});
 
 /* ---------- API helper ---------- */
 async function api(path, opts) {
@@ -750,7 +756,6 @@ const LEAD_STATUSES = ["Baru", "Dihubungi", "Trial", "DP", "Lunas", "Selesai", "
 const ADMIN_TABS = [["dashboard", "Dashboard"], ["lead", "Lead"], ["booking", "Booking"], ["hold", "Hold"],
   ["kalender", "Kalender"], ["konten", "Konten"], ["pengaturan", "Pengaturan"]];
 
-$$("[data-open-admin]").forEach((b) => b.addEventListener("click", openAdmin));
 $("#adminBack").addEventListener("click", () => { $("#adminPanel").classList.add("hidden"); document.body.style.overflow = ""; });
 $("#adminLogout").addEventListener("click", async () => {
   try { await post("/api/admin/logout", {}, adminCsrf); } catch (_) { /* abaikan */ }
@@ -761,6 +766,8 @@ $("#adminLogout").addEventListener("click", async () => {
 });
 
 async function openAdmin() {
+  const curtainEl = $("#curtain");
+  if (curtainEl) curtainEl.remove();
   $("#adminPanel").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   $("#adminPanel").scrollTop = 0;
@@ -1294,4 +1301,8 @@ $("#year").textContent = new Date().getFullYear();
 try { renderAll(); } catch (e) { $$(".reveal").forEach((el) => el.classList.add("in")); }
 initAnimations();
 refreshSite(true);
-if (location.pathname === "/admin" || location.hash === "#admin") openAdmin();
+function isAdminRoute() {
+  return /^\/admin\/?$/.test(location.pathname) || location.hash === "#admin";
+}
+if (isAdminRoute()) openAdmin();
+window.addEventListener("hashchange", () => { if (location.hash === "#admin") openAdmin(); });

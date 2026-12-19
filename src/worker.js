@@ -1202,8 +1202,24 @@ export default {
     try {
       if (!env || !env.DB) return err("Layanan belum terkonfigurasi.", 500);
 
-      if ((request.method === "GET" || request.method === "HEAD") && (path === "/" || path === "/admin")) {
+      if ((request.method === "GET" || request.method === "HEAD") && path === "/") {
         return textResponse(ASSETS.html, "text/html; charset=utf-8", 200, { "Cache-Control": "no-cache" });
+      }
+      if ((request.method === "GET" || request.method === "HEAD") && (path === "/admin" || path === "/admin/")) {
+        // Panel admin dibuka dari server (bukan menunggu timing JS): curtain
+        // disembunyikan, panel tidak hidden, placeholder sesi langsung tampil.
+        // app.js kemudian mengganti placeholder dengan form setup/login.
+        const adminHtml = ASSETS.html
+          .replace("<title>FARIDA BRIDAL — Makeup Artist Pengantin Premium</title>",
+            "<title>Panel Admin — FARIDA BRIDAL</title>")
+          .replace("<body>", '<body class="admin-route">')
+          .replace('<section class="admin hidden" id="adminPanel"',
+            '<section class="admin" id="adminPanel"')
+          .replace('<div id="adminAuth"></div>',
+            '<div id="adminAuth"><div class="admin-auth"><div class="seal seal-lg"><span>FB</span></div>' +
+            '<p class="script" style="font-size:2.6rem">Farida</p><h3>Panel Admin</h3>' +
+            '<p class="muted">Memeriksa sesi…</p></div></div>');
+        return textResponse(adminHtml, "text/html; charset=utf-8", 200, { "Cache-Control": "no-store" });
       }
       if ((request.method === "GET" || request.method === "HEAD") && path === "/styles.css") {
         return textResponse(ASSETS.css, "text/css; charset=utf-8", 200, { "Cache-Control": "public, max-age=3600" });

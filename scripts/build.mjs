@@ -10,7 +10,9 @@ let worker = readFileSync(join(root, 'src/worker.js'), 'utf8');
 
 for (const [token, content] of [['"__HTML__"', html], ['"__CSS__"', css], ['"__JS__"', js]]) {
   if (!worker.includes(token)) throw new Error(`Placeholder ${token} tidak ditemukan di src/worker.js`);
-  worker = worker.replace(token, JSON.stringify(content));
+  // WAJIB fungsi replacer: string replacement menafsirkan pola $ (mis. $$ di
+  // app.js menjadi $) dan merusak aset yang disajikan -> SyntaxError di browser.
+  worker = worker.replace(token, () => JSON.stringify(content));
 }
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/worker.js'), worker);

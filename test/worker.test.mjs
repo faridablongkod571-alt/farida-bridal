@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 // --- Regresi ketuk HP: curtain tidak boleh mengunci layar ---
 {
@@ -15,9 +16,34 @@ import { readFileSync } from "node:fs";
   assert.ok(html.includes("app.js?v="), "app.js harus cache-busting");
   assert.ok((html.match(/data-open-admin/g) || []).length >= 3, "tombol Admin di header, footer, dan bar bawah HP");
   assert.ok(!html.includes("onerror="), "inline onerror diblokir CSP, tidak boleh ada");
-  assert.ok(js.includes('location.pathname === "/admin"'), "/admin harus langsung membuka panel");
+  assert.ok(js.includes("/^\\/admin\\/?$/"), "/admin dan /admin/ harus langsung membuka panel");
+  assert.ok(js.includes('closest("[data-open-admin]")'), "tombol Admin harus via delegasi dokumen");
   assert.ok(js.includes('addEventListener("pointerdown"'), "curtain harus merespons sentuhan");
+  assert.ok(html.includes('src="/app.js?v='), "aset harus path absolut agar /admin/ tidak 404");
   console.log("ok - regresi ketuk HP (curtain/Admin/CDN/CSP)");
+}
+
+// --- Regresi build: aset yang DISAJIKAN harus persis sama dengan sumber ---
+// Bug lama: String.replace(token, JSON.stringify(content)) menafsirkan $$
+// di app.js menjadi $, menghasilkan const $ ganda -> SyntaxError -> semua
+// handler (termasuk Admin) mati di browser walau file sumber benar.
+{
+  execFileSync(process.execPath, ["scripts/build.mjs"], {
+    cwd: new URL("..", import.meta.url), stdio: "pipe",
+  });
+  const dist = readFileSync(new URL("../dist/worker.js", import.meta.url), "utf8");
+  const marker = "const ASSETS = ";
+  const expr = dist.slice(dist.lastIndexOf(marker) + marker.length).trim().replace(/;$/, "");
+  const assets = new Function("return (" + expr + ")")();
+  const srcHtml = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const srcCss = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+  const srcJs = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+  assert.equal(assets.html, srcHtml, "HTML tersaji harus persis sama dengan sumber");
+  assert.equal(assets.css, srcCss, "CSS tersaji harus persis sama dengan sumber");
+  assert.equal(assets.js, srcJs, "JS tersaji harus persis sama dengan sumber (pola $ tidak boleh rusak)");
+  assert.ok(assets.js.includes("const $$"), "helper $$ harus utuh di JS tersaji");
+  new Function(assets.js); // kompilasi saja: SyntaxError bila aset rusak
+  console.log("ok - regresi build: aset tersaji utuh & JS bisa dikompilasi");
 }
 
 // --- Mock D1: prepare().bind().first()/all()/run() + batch() ---
@@ -135,6 +161,22 @@ const dateBlocked = futureDate(32);
   const notFound = await call("/tidak-ada");
   assert.equal(notFound.status, 404);
   ok("routing statis /, /favicon.svg, 404");
+
+  // Route admin dari dist Worker (aset nyata): panel terbuka dari server.
+  const distWorker = (await import("../dist/worker.js?admin-route-test")).default;
+  for (const p of ["/admin", "/admin/"]) {
+    const res = await distWorker.fetch(new Request(BASE + p), env);
+    const text = await res.text();
+    assert.equal(res.status, 200, p + " harus 200");
+    assert.ok(text.includes('<section class="admin" id="adminPanel"'), p + ": panel admin tidak boleh hidden");
+    assert.ok(text.includes("Memeriksa sesi"), p + ": placeholder sesi harus langsung tampil");
+    assert.ok(text.includes('class="admin-route"'), p + ": curtain harus disembunyikan di route admin");
+    assert.ok(text.includes('src="/app.js?v='), p + ": app.js path absolut");
+  }
+  const homeRes = await distWorker.fetch(new Request(BASE + "/"), env);
+  const homeText = await homeRes.text();
+  assert.ok(homeText.includes('<section class="admin hidden" id="adminPanel"'), "homepage: panel admin tetap hidden sampai tombol diklik");
+  ok("route /admin & /admin/ membuka panel dari server, homepage tetap client");
 }
 
 // --- 2. Admin data tanpa login -> 401 ---
