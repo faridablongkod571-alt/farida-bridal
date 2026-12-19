@@ -1,0 +1,1 @@
+{"$schema":"node_modules/wrangler/config-schema.json","compatibility_date":"2026-12-19","d1_databases":[{"binding":"DB","database_id":"bd91a2ea-e28f-436b-9cb0-5182e1ca3f18","database_name":"farida-bridal-db"}],"main":"dist/worker.js","name":"farida-bridal","routes":[{"custom_domain":true,"pattern":"bridal.rafarah.my.id"}],"workers_dev":true}
