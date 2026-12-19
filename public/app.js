@@ -8,6 +8,10 @@ const fmtRp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const digits = (v) => String(v || "").replace(/\D/g, "");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t && t.tagName === "IMG" && !t.classList.contains("img-fallback")) window.imgFallback(t);
+}, true);
 window.imgFallback = function (img) {
   img.onerror = null;
   img.classList.add("img-fallback");
@@ -138,7 +142,7 @@ function renderMarquee() {
 
 function renderLooks() {
   $("#looksGrid").innerHTML = LOOKS.map((l, i) =>
-    '<article class="look-card reveal"><img src="' + l.img + '" alt="Signature look ' + esc(l.name) + '" loading="lazy" onerror="imgFallback(this)">' +
+    '<article class="look-card reveal"><img src="' + l.img + '" alt="Signature look ' + esc(l.name) + '" loading="lazy">' +
     '<div class="look-body"><h3>' + esc(l.name) + "</h3><p>" + esc(l.desc) + "</p>" +
     '<button class="btn btn-gold btn-sm" type="button" data-look-wa="' + i + '">Saya Ingin Look Seperti Ini</button></div></article>'
   ).join("");
@@ -159,7 +163,7 @@ function renderPortfolio() {
   const items = state.portfolio.filter((p) => p.active !== false && (pfFilter === "Semua" || p.category === pfFilter))
     .slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
   $("#portfolioGrid").innerHTML = items.length ? items.map((p) =>
-    '<figure class="pf-item" tabindex="0" data-pf="' + esc(p.id) + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + " — " + esc(p.category) + '" loading="lazy" onerror="imgFallback(this)">' +
+    '<figure class="pf-item" tabindex="0" data-pf="' + esc(p.id) + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + " — " + esc(p.category) + '" loading="lazy">' +
     "<figcaption><span>" + esc(p.title) + '</span><span class="pf-cat">' + esc(p.category) + "</span></figcaption></figure>").join("")
     : '<p class="muted">Belum ada foto pada kategori ini.</p>';
   $$(".pf-item").forEach((el) => {
@@ -513,7 +517,7 @@ function renderQuiz() {
   box.innerHTML = '<div class="quiz-progress"><i style="width:' + (quizStep / QUIZ.length * 100) + '%"></i></div>' +
     '<p class="eyebrow light">Pertanyaan ' + (quizStep + 1) + " dari " + QUIZ.length + "</p><h3>" + esc(step.q) + "</h3>" +
     '<div class="quiz-options">' + step.options.map((o, i) =>
-      '<button type="button" class="quiz-opt" data-opt="' + i + '"><img src="' + o.img + '" alt="' + esc(o.label) + '" loading="lazy" onerror="imgFallback(this)">' +
+      '<button type="button" class="quiz-opt" data-opt="' + i + '"><img src="' + o.img + '" alt="' + esc(o.label) + '" loading="lazy">' +
       "<span>" + esc(o.label) + "</span><small>" + esc(o.sub) + "</small></button>").join("") + "</div>" +
     (quizStep > 0 ? '<button type="button" class="btn btn-ghost" id="quizBack">← Kembali</button>' : "");
   $$(".quiz-opt", box).forEach((b) => b.addEventListener("click", () => {
@@ -539,7 +543,7 @@ function renderQuizResult() {
   const summary = "Kuis Signature Look: " + quizAnswers.join(" · ") + " → Rekomendasi " + r.look + " + paket " + (pkg ? pkg.name : r.pkg);
   $("#quizBox").innerHTML = '<div class="quiz-result"><div class="quiz-progress"><i style="width:100%"></i></div>' +
     '<p class="eyebrow light">Signature Look Anda</p><h3>' + esc(r.look) + "</h3>" +
-    '<img src="' + r.img + '" alt="Rekomendasi look ' + esc(r.look) + '" onerror="imgFallback(this)">' +
+    '<img src="' + r.img + '" alt="Rekomendasi look ' + esc(r.look) + '">' +
     "<p>" + esc(r.desc) + "</p><p>Paket yang disarankan: <strong>" + esc(pkg ? pkg.name : r.pkg) + "</strong>" +
     (pkg ? " — " + fmtRp(pkg.price) : "") + "</p>" +
     '<form id="quizLeadForm" class="form-grid"><label>Nama (opsional)<input name="name" autocomplete="name" placeholder="Nama Anda"></label>' +
@@ -606,9 +610,25 @@ function renderFaqs() {
 }
 
 /* ---------- Animasi ---------- */
-function initAnimations() {
+let animationsStarted = false;
+function loadScript(src) {
+  return new Promise((resolve) => {
+    const el = document.createElement("script");
+    el.src = src; el.onload = () => resolve(true); el.onerror = () => resolve(false);
+    document.head.appendChild(el);
+    setTimeout(() => resolve(false), 4000);
+  });
+}
+async function initAnimations() {
+  if (animationsStarted) return; animationsStarted = true;
   const revealAll = () => $$(".reveal").forEach((el) => el.classList.add("in"));
   if (reducedMotion) { revealAll(); return; }
+  // CDN animasi dimuat SETELAH handler inti terpasang; kegagalan CDN tidak memblokir ketukan.
+  if (!window.gsap) {
+    await loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js");
+    if (window.gsap) await loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js");
+    loadScript("https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js");
+  }
   if (window.gsap && window.ScrollTrigger) {
     try {
       gsap.registerPlugin(ScrollTrigger);
@@ -643,7 +663,9 @@ function initAnimations() {
 /* ---------- Curtain ---------- */
 (function curtain() {
   const c = $("#curtain");
-  const close = () => c.classList.add("gone");
+  if (!c) return;
+  const close = () => { c.classList.add("gone"); c.style.pointerEvents = "none"; setTimeout(() => c.remove(), 800); };
+  c.addEventListener("pointerdown", close);
   c.addEventListener("click", close);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") close(); });
   setTimeout(close, 1000);
@@ -717,7 +739,7 @@ function renderAdminAuth(needsSetup) {
       ? "Ini pengaturan pertama. Buat password yang kuat dan simpan di tempat aman."
       : "Masukkan password admin untuk mengelola FARIDA BRIDAL.") + "</p>" +
     '<form id="adminAuthForm"><label>Password<input type="password" name="password" required autocomplete="' +
-    (needsSetup ? "new-password" : "current-password") + '" minlength="8" placeholder="Minimal 8 karakter"></label>' +
+    (needsSetup ? "new-password" : "current-password") + '" minlength="10" placeholder="Minimal 10 karakter"></label>' +
     (needsSetup ? '<label>Ulangi password<input type="password" name="password2" required autocomplete="new-password" placeholder="Ketik ulang password"></label>' : "") +
     '<button class="btn btn-gold" type="submit">' + (needsSetup ? "Simpan & Masuk" : "Masuk") + "</button>" +
     '<button class="btn btn-ghost" type="button" id="adminAuthBack">Kembali ke Website</button></form></div>';
@@ -726,7 +748,7 @@ function renderAdminAuth(needsSetup) {
     e.preventDefault();
     const f = e.target, btn = f.querySelector("[type=submit]");
     const pw = f.elements.password.value;
-    if (pw.length < 8) return toast("Password minimal 8 karakter.");
+    if (pw.length < 10) return toast("Password minimal 10 karakter.");
     if (needsSetup && pw !== f.elements.password2.value) return toast("Pengulangan password tidak sama.");
     btn.disabled = true;
     try {
@@ -959,7 +981,7 @@ function renderAdminContent(c, d) {
         '<div class="admin-card"><h4>' + esc(item.name || item.title || item.q || item.code || "(tanpa judul)") +
         (def.entity === "referral" ? ' <span class="badge">Lead ' + (item.lead_count || 0) + " · Booking " + (item.booking_count || 0) + "</span>" : "") +
         (item.active === false ? ' <span class="badge">Nonaktif</span>' : "") + "</h4>" +
-        (def.entity === "portfolio" && item.img ? '<img src="' + esc(item.img) + '" alt="" style="max-height:140px;border-radius:10px" onerror="imgFallback(this)">' : "") +
+        (def.entity === "portfolio" && item.img ? '<img src="' + esc(item.img) + '" alt="" style="max-height:140px;border-radius:10px">' : "") +
         '<form class="admin-form" data-entity-form="' + def.entity + '" data-id="' + esc(item.id) + '">' +
         def.fields.map((f) => fieldHtml(f, item)).join("") +
         '<div class="full row-gap"><button class="btn btn-gold btn-sm" type="submit">Simpan</button>' +
@@ -1123,6 +1145,7 @@ function renderAdminSettings(c, d) {
 
 /* ---------- Inisialisasi ---------- */
 $("#year").textContent = new Date().getFullYear();
-renderAll();
+try { renderAll(); } catch (e) { $$(".reveal").forEach((el) => el.classList.add("in")); }
 initAnimations();
 refreshSite(true);
+if (location.pathname === "/admin" || location.hash === "#admin") openAdmin();

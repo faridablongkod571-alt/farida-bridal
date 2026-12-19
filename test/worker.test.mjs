@@ -3,6 +3,22 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
+import { readFileSync } from "node:fs";
+
+// --- Regresi ketuk HP: curtain tidak boleh mengunci layar ---
+{
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+  assert.ok(css.includes("@keyframes curtain-auto-hide"), "curtain harus hilang via CSS walau JS gagal");
+  assert.ok(!html.includes("cdn.jsdelivr.net"), "CDN animasi tidak boleh memblokir app.js (defer chain)");
+  assert.ok(html.includes("app.js?v="), "app.js harus cache-busting");
+  assert.ok((html.match(/data-open-admin/g) || []).length >= 3, "tombol Admin di header, footer, dan bar bawah HP");
+  assert.ok(!html.includes("onerror="), "inline onerror diblokir CSP, tidak boleh ada");
+  assert.ok(js.includes('location.pathname === "/admin"'), "/admin harus langsung membuka panel");
+  assert.ok(js.includes('addEventListener("pointerdown"'), "curtain harus merespons sentuhan");
+  console.log("ok - regresi ketuk HP (curtain/Admin/CDN/CSP)");
+}
 
 // --- Mock D1: prepare().bind().first()/all()/run() + batch() ---
 function createMockD1() {
