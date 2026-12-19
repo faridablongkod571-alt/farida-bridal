@@ -8,7 +8,7 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 800 * 1024;
 const COMPANION_PRICE = 350000;
 const BOOKING_STATUSES = ["Baru", "Konsultasi", "DP", "Trial", "Lunas", "Selesai", "Batal"];
-const SETTINGS_KEYS = ["whatsapp", "instagram", "area", "tagline", "trial_credit", "trial_active", "dp_percent", "bridal_circle_text"];
+const SETTINGS_KEYS = ["whatsapp", "instagram", "area", "tagline", "trial_credit", "trial_active", "dp_percent", "bridal_circle_text", "companion_price", "hero_img", "hero_secondary_img"];
 
 // ---------------------------------------------------------------------------
 // Util dasar
@@ -26,7 +26,7 @@ function securityHeaders(extra = {}) {
       "script-src 'self' https://cdn.jsdelivr.net",
       "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: https://images.pexels.com",
+      "img-src 'self' data: https:",
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -185,6 +185,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, whatsapp TEXT, source TEXT, context TEXT, referral_code TEXT, status TEXT, follow_up_at TEXT, notes TEXT, created_at TEXT)",
   "CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, mime TEXT, data TEXT, created_at TEXT)",
   "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT, detail TEXT, ts TEXT)",
+  "CREATE TABLE IF NOT EXISTS rate_limits (id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT, endpoint TEXT, ts INTEGER)",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_active_date ON bookings(date) WHERE status != 'Batal'",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_holds_active_date ON holds(date) WHERE status = 'active'",
 ];
 
 const SEED_SETTINGS = {
@@ -196,6 +199,9 @@ const SEED_SETTINGS = {
   trial_active: "1",
   dp_percent: "30",
   bridal_circle_text: "Harga khusus acara keluarga, wisuda, dan bridesmaid untuk pelanggan setia Farida Bridal.",
+  companion_price: "350000",
+  hero_img: "",
+  hero_secondary_img: "",
 };
 
 const SEED_PACKAGES = [
@@ -347,6 +353,9 @@ async function getSettings(db) {
     trial_active: raw.trial_active === "1" || raw.trial_active === "true",
     dp_percent: Math.min(100, Math.max(0, toInt(raw.dp_percent, 30))),
     bridal_circle_text: raw.bridal_circle_text || "",
+    companion_price: Math.max(0, toInt(raw.companion_price, COMPANION_PRICE)),
+    hero_img: raw.hero_img || "",
+    hero_secondary_img: raw.hero_secondary_img || "",
   };
 }
 
@@ -436,6 +445,7 @@ async function resolveReferral(db, rawCode) {
 }
 
 async function dateConflict(db, date, whatsapp) {
+  await qRun(db, "UPDATE holds SET status = 'expired' WHERE status = 'active' AND expires_at <= ?", Date.now());
   const blocked = await qFirst(db, "SELECT id FROM blocked_dates WHERE date = ?", date);
   if (blocked) return "Tanggal tersebut tidak tersedia.";
   const booked = await qFirst(db, "SELECT id FROM bookings WHERE date = ? AND status != 'Batal'", date);
@@ -508,6 +518,16 @@ async function createLead(db, { name, whatsapp, source, context, referral_code }
   );
 }
 
+async function rateLimit(db, request, endpoint, max, windowMs) {
+  const ip = clientIp(request);
+  const since = Date.now() - windowMs;
+  await qRun(db, "DELETE FROM rate_limits WHERE ts < ?", Date.now() - 24 * 60 * 60 * 1000);
+  const row = await qFirst(db, "SELECT COUNT(*) AS c FROM rate_limits WHERE ip = ? AND endpoint = ? AND ts > ?", ip, endpoint, since);
+  if (row && row.c >= max) return err("Terlalu banyak permintaan. Silakan coba lagi nanti atau hubungi owner.", 429);
+  await qRun(db, "INSERT INTO rate_limits (ip, endpoint, ts) VALUES (?, ?, ?)", ip, endpoint, Date.now());
+  return null;
+}
+
 async function handleBooking(db, body) {
   const person = validatePersonDate(body);
   if (person.error) return person.error;
@@ -523,16 +543,17 @@ async function handleBooking(db, body) {
   if (conflict) return err(conflict, 409);
 
   const companions = Math.min(50, Math.max(0, toInt(body.companions, 0)));
-  const addons = await resolveAddons(db, body.addons);
+  const addons = await resolveAddons(db, body.addons ?? body.addon_ids ?? body.addonIds);
   const settings = await getSettings(db);
   const trial = body.trial === true || body.trial === 1 || body.trial === "1" || body.trial === "true" ? 1 : 0;
 
   const estimate =
-    toInt(pkg.price) + companions * COMPANION_PRICE + addons.reduce((sum, a) => sum + a.price, 0);
+    toInt(pkg.price) + companions * settings.companion_price + addons.reduce((sum, a) => sum + a.price, 0);
   const appliedTrialCredit = trial && settings.trial_active ? settings.trial_credit : 0;
   const dpDue = Math.max(0, Math.round((estimate * settings.dp_percent) / 100) - appliedTrialCredit);
 
   const code = await uniqueCode(db, "bookings", "FB-");
+  try {
   await qRun(
     db,
     `INSERT INTO bookings (code, name, whatsapp, date, package_id, package_name, look, companions, addons, trial, referral_code, notes, estimate, dp_due, dp_paid, status, created_at)
@@ -540,6 +561,10 @@ async function handleBooking(db, body) {
     code, name, whatsapp, date, pkg.id, pkg.name, cleanStr(body.look, 200), companions,
     JSON.stringify(addons), trial, referral.code, cleanStr(body.notes, 1000), estimate, dpDue, nowIso()
   );
+  } catch (e) {
+    if (String(e?.message || e).toLowerCase().includes("unique")) return err("Tanggal tersebut baru saja terbooking pelanggan lain.", 409);
+    throw e;
+  }
 
   // Konversi hold aktif milik sendiri pada tanggal yang sama.
   await qRun(
@@ -582,11 +607,16 @@ async function handleHold(db, body) {
 
   const code = await uniqueCode(db, "holds", "FBH-");
   const expiresAt = Date.now() + HOLD_MS;
-  await qRun(
-    db,
-    "INSERT INTO holds (code, name, whatsapp, date, package_name, expires_at, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'active', ?)",
-    code, name, whatsapp, date, packageName, expiresAt, nowIso()
-  );
+  try {
+    await qRun(
+      db,
+      "INSERT INTO holds (code, name, whatsapp, date, package_name, expires_at, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'active', ?)",
+      code, name, whatsapp, date, packageName, expiresAt, nowIso()
+    );
+  } catch (e) {
+    if (String(e?.message || e).toLowerCase().includes("unique")) return err("Tanggal tersebut sedang ditahan pelanggan lain.", 409);
+    throw e;
+  }
   await createLead(db, {
     name, whatsapp, source: "hold",
     context: `Hold ${code} — ${packageName} — ${date}`,
@@ -804,7 +834,7 @@ async function handleAdminSave(db, body) {
     for (const key of SETTINGS_KEYS) {
       if (!(key in item)) continue;
       let value;
-      if (key === "trial_credit") value = String(Math.max(0, toInt(item[key], 0)));
+      if (key === "trial_credit" || key === "companion_price") value = String(Math.max(0, toInt(item[key], 0)));
       else if (key === "dp_percent") value = String(Math.min(100, Math.max(0, toInt(item[key], 30))));
       else if (key === "trial_active") value = toBoolInt(item[key], 1) ? "1" : "0";
       else if (key === "whatsapp") value = normalizeWhatsapp(item[key]);
@@ -1032,13 +1062,21 @@ async function handleApi(db, request, url) {
   const method = request.method;
 
   if (method === "GET" && path === "/api/site") return handleSite(db);
-  if (method === "GET" && path === "/api/status") return handleStatus(db, url);
+  if (method === "GET" && path === "/api/status") {
+    const limited = await rateLimit(db, request, "status", 30, 60 * 60 * 1000);
+    if (limited) return limited;
+    return handleStatus(db, url);
+  }
   if (method === "GET" && path === "/api/admin/me") return handleMe(db, request);
 
   if (method === "POST") {
     const { body, error } = await parseJsonBody(request);
     if (error) return error;
 
+    if (path === "/api/booking" || path === "/api/hold" || path === "/api/lead") {
+      const limited = await rateLimit(db, request, path, 20, 60 * 60 * 1000);
+      if (limited) return limited;
+    }
     if (path === "/api/booking") return handleBooking(db, body);
     if (path === "/api/hold") return handleHold(db, body);
     if (path === "/api/lead") return handleLead(db, body);

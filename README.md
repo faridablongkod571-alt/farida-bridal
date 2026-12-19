@@ -16,7 +16,10 @@ dan tombol WhatsApp kontekstual ke owner.
 
 Panel admin: dashboard, Lead CRM dengan follow-up H+1/H+7, booking/DP,
 hold, kalender blokir tanggal, kelola konten dan referral, upload foto,
-pengaturan WhatsApp/Instagram/area/harga, panduan link bio/QR.
+pengaturan WhatsApp/Instagram/area/harga, panduan link bio/QR, checklist
+kesiapan launching, dan upload foto dengan pratinjau instan + progress
+champagne + reveal lembut (foto portofolio client: skeleton shimmer,
+lazy-load, fade-in, hover zoom pelan; hormati prefers-reduced-motion).
 
 ## Setup owner pertama kali
 

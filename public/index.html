@@ -8,13 +8,17 @@
 <meta property="og:title" content="FARIDA BRIDAL — Private Bridal Atelier">
 <meta property="og:description" content="Rias pengantin mewah dan elegan. Cek ketersediaan tanggal, ikuti Kuis Signature Look, dan amankan tanggal Anda.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://bridal.rafarah.my.id/">
+<link rel="canonical" href="https://bridal.rafarah.my.id/">
+<meta name="theme-color" content="#2b1d16">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://images.pexels.com/photos/30723898/pexels-photo-30723898.jpeg?auto=compress&cs=tinysrgb&w=900">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%232b1d16'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='24' fill='%23c6a15b' text-anchor='middle'%3EFB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261219b">
-<script defer src="app.js?v=20261219b"></script>
+<link rel="stylesheet" href="styles.css?v=20261219c">
+<script defer src="app.js?v=20261219c"></script>
 <noscript><style>#curtain{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -59,10 +63,10 @@
     </div>
     <div class="hero-visual reveal">
       <div class="arch-frame">
-        <img src="https://images.pexels.com/photos/30723898/pexels-photo-30723898.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Pengantin berhijab dengan riasan elegan FARIDA BRIDAL">
+        <img id="heroImg" fetchpriority="high" src="https://images.pexels.com/photos/30723898/pexels-photo-30723898.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Pengantin berhijab dengan riasan elegan FARIDA BRIDAL">
       </div>
       <figure class="hero-secondary">
-        <img src="https://images.pexels.com/photos/20369983/pexels-photo-20369983.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Persiapan makeup pengantin di atelier">
+        <img id="heroSecondaryImg" src="https://images.pexels.com/photos/20369983/pexels-photo-20369983.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Persiapan makeup pengantin di atelier">
         <figcaption>Di balik layar atelier</figcaption>
       </figure>
       <div class="seal seal-spin" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#circ">FARIDA BRIDAL • ATELIER • FARIDA BRIDAL • </textPath></text></svg><span>FB</span></div>
@@ -123,7 +127,7 @@
     <div class="reveal">
       <p class="eyebrow">Before — After</p>
       <h2>Geser, dan lihat <em>transformasinya.</em></h2>
-      <p>Geser garis tengah dengan jari atau mouse. Hasil akhir selalu disesuaikan dengan karakter wajah Anda — tetap Anda, versi paling bercahaya.</p>
+      <p>Geser garis tengah dengan jari atau mouse. <em>Foto ilustrasi contoh</em> — hasil akhir selalu disesuaikan dengan karakter wajah Anda, tetap Anda versi paling bercahaya.</p>
       <button class="btn btn-gold" type="button" data-wa="Halo FARIDA BRIDAL, saya melihat before-after di website dan ingin look serupa. Mohon info trial makeup.">Saya Ingin Transformasi Seperti Ini</button>
     </div>
     <div class="ba reveal" id="baSlider">
@@ -175,6 +179,7 @@
       <p class="muted">Klik tanggal untuk mengamankan atau booking. Tanggal ditahan bersifat terbatas — owner akan mengonfirmasi.</p>
       <div class="legend"><span><i class="dot avail"></i>Tersedia</span><span><i class="dot held"></i>Terbatas (ditahan)</span><span><i class="dot full"></i>Penuh</span></div>
     </div>
+    <div class="cal-nav" id="calNav"></div>
     <div class="calendars" id="calendars"></div>
 
     <div class="hold-card reveal" id="hold">

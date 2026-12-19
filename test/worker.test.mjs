@@ -436,4 +436,31 @@ let bookingCode;
   ok("admin update booking/lead, referral count, ganti password");
 }
 
+// --- 13. Audit final: addon_ids, harga pendamping, WA normalisasi, animasi foto ---
+{
+  const login = await call("/api/admin/login", { method: "POST", body: { password: "kata-sandi-baru-456" } });
+  assert.equal(login.status, 200);
+  cookie = sessionCookie(login.res); csrf = login.data.csrf;
+  const save = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { companion_price: 400000, whatsapp: "081234567890" } } });
+  assert.equal(save.status, 200);
+  const site = await call("/api/site");
+  assert.equal(site.data.settings.companion_price, 400000);
+  assert.equal(site.data.settings.whatsapp, "6281234567890");
+  assert.ok((site.res.headers.get("content-security-policy") || "").includes("img-src 'self' data: https:"));
+  const essential = site.data.packages.find((x) => x.name === "Essential");
+  const retouch = site.data.addons.find((x) => /retouch/i.test(x.name));
+  const bk = await call("/api/booking", { method: "POST", body: {
+    name: "Audit Final", whatsapp: "081200001111", date: futureDate(45),
+    package_id: essential.id, companions: 1, addon_ids: [retouch.id], trial: false } });
+  assert.equal(bk.status, 200);
+  assert.equal(bk.data.estimate, essential.price + 400000 + retouch.price);
+  const js = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+  assert.ok(js.includes("upload-preview") && js.includes("upload-progress"), "upload foto harus ada pratinjau + progress");
+  assert.ok(js.includes("normalizeWaNum"), "WA owner format 08 harus dinormalisasi");
+  assert.ok(css.includes("photo-reveal") && css.includes("shimmer"), "animasi foto elegan harus ada");
+  ok("audit final: addon_ids terhitung, harga pendamping dari pengaturan, WA 08 dinormalisasi, animasi foto");
+}
+
 console.log(`\nSemua ${passed} grup test lulus.`);
