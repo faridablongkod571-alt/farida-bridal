@@ -261,11 +261,14 @@ function selectedAddons(prefix) {
   return $$("." + prefix + "-addon:checked").map((c) => activeAddons().find((a) => String(a.id) === c.value)).filter(Boolean);
 }
 function calcEstimate(pkg, companions, addons, trial) {
-  const estimate = Number(pkg.price || 0) + clampCompanions(companions) * companionPrice() +
+  const billable = Math.max(0, clampCompanions(companions) - Number(pkg.included_companions || 0));
+  const estimate = Number(pkg.price || 0) + billable * companionPrice() +
     addons.reduce((s, a) => s + Number(a.price || 0), 0);
   const dpPercent = Number(state.settings.dp_percent || 30);
-  const credit = trial && state.settings.trial_active ? Number(state.settings.trial_credit || 0) : 0;
-  const dpDue = Math.max(0, Math.round(estimate * dpPercent / 100) - credit);
+  const grossDp = Math.round(estimate * dpPercent / 100);
+  const credit = trial && state.settings.trial_active
+    ? Math.min(Number(state.settings.trial_credit || 0), Math.max(0, grossDp - Math.min(100000, grossDp))) : 0;
+  const dpDue = grossDp - credit;
   return { estimate, dpDue, credit, dpPercent };
 }
 function fillPackageSelects() {
@@ -438,7 +441,7 @@ function updateSummary() {
     "<tr><td>Acara</td><td>" + esc(f.elements.look.value) + "</td></tr>" +
     "<tr><td>Tanggal</td><td>" + fmtDateID(f.elements.date.value) + "</td></tr>" +
     "<tr><td>Paket</td><td>" + esc(d.pkg.name) + " — " + fmtRp(d.pkg.price) + "</td></tr>" +
-    "<tr><td>Pendamping</td><td>" + d.companions + " orang — " + fmtRp(d.companions * companionPrice()) + "</td></tr>" +
+    "<tr><td>Pendamping</td><td>" + d.companions + " orang — " + fmtRp(Math.max(0, d.companions - Number(d.pkg.included_companions || 0)) * companionPrice()) + "</td></tr>" +
     "<tr><td>Add-on</td><td>" + (d.addons.map((a) => esc(a.name)).join(", ") || "-") + "</td></tr>" +
     "<tr><td>Trial makeup</td><td>" + (d.trial ? "Ya" + (d.credit ? " (kredit " + fmtRp(d.credit) + ")" : "") : "Tidak") + "</td></tr>" +
     (f.elements.referral_code.value.trim() ? "<tr><td>Kode referral</td><td>" + esc(f.elements.referral_code.value.trim()) + "</td></tr>" : "") +
@@ -485,7 +488,7 @@ $("#bookingForm").addEventListener("submit", async (e) => {
       "<div>" + esc(body.look) + " · " + fmtDateID(body.date) + " · Paket " + esc(body.package_name) + "</div>" +
       "<div>Estimasi " + fmtRp(estimate) + " · DP " + fmtRp(dpDue) +
       (data.trial_credit ? " (termasuk kredit trial " + fmtRp(data.trial_credit) + ")" : "") + "</div>" +
-      "<p>Kirim ringkasan ke owner agar tanggal segera dikonfirmasi.</p>" +
+      "<p>Kirim ringkasan ke owner agar tanggal segera dikonfirmasi. Booking tanpa DP akan lepas otomatis setelah 3 hari.</p>" +
       '<button class="btn btn-gold" type="button" id="bkWaBtn">Kirim Ringkasan ke WhatsApp Owner</button></div>';
     $("#bkWaBtn").addEventListener("click", () => waLink(
       "Halo FARIDA BRIDAL, saya " + body.name + " baru booking dari website.\nKode: " + data.code +
@@ -724,10 +727,13 @@ async function refreshSite(rerenderAll) {
     const { data } = await api("/api/site");
     if (!data || !data.ok) return;
     if (data.settings) state.settings = Object.assign({}, DEFAULTS.settings, data.settings);
-    if (Array.isArray(data.packages)) { state.packages = data.packages; usingExample.packages = false; }
+    if (Array.isArray(data.packages)) { state.packages = data.packages;
+      usingExample.packages = data.packages.some((x) => /contoh/i.test(x.desc || "")); }
     if (Array.isArray(data.addons)) state.addons = data.addons;
-    if (Array.isArray(data.portfolio)) { state.portfolio = data.portfolio; usingExample.portfolio = false; }
-    if (Array.isArray(data.testimonials)) { state.testimonials = data.testimonials; usingExample.testimonials = false; }
+    if (Array.isArray(data.portfolio)) { state.portfolio = data.portfolio;
+      usingExample.portfolio = data.portfolio.some((x) => /contoh/i.test(x.title || "") || /pexels\.com/.test(x.img || "")); }
+    if (Array.isArray(data.testimonials)) { state.testimonials = data.testimonials;
+      usingExample.testimonials = data.testimonials.some((x) => /contoh/i.test((x.name || "") + (x.event || ""))); }
     if (Array.isArray(data.faqs)) state.faqs = data.faqs;
     if (data.availability) state.availability = data.availability;
     if (rerenderAll) { renderAll(); initAnimations(); }
@@ -837,8 +843,9 @@ function renderAdminTab() {
     const leads = d.leads || [], bookings = d.bookings || [], holds = d.holds || [];
     const newLeads = leads.filter((l) => l.status === "Baru").length;
     const activeHolds = holds.filter((h) => h.status === "active" && Number(h.expires_at) > Date.now()).length;
-    const revenue = bookings.filter((b) => ["DP", "Trial", "Lunas", "Selesai"].includes(b.status))
-      .reduce((s, b) => s + Number(b.dp_paid || (b.status === "Lunas" || b.status === "Selesai" ? b.estimate : b.dp_due) || 0), 0);
+    const revenue = bookings.filter((b) => b.status !== "Batal")
+      .reduce((s, b) => s + Math.max(Number(b.dp_paid || 0),
+        (b.status === "Lunas" || b.status === "Selesai") ? Number(b.estimate || 0) : 0), 0);
     const today = todayISO();
     const followToday = leads.filter((l) => l.follow_up_at && String(l.follow_up_at).slice(0, 10) <= today &&
       !["Lunas", "Selesai", "Batal"].includes(l.status)).length;
@@ -925,7 +932,7 @@ function renderAdminTab() {
       '<label>Status<select name="status">' + BOOKING_STATUSES.map((s) =>
         '<option' + (s === b.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label>" +
       '<label>DP dibayar (Rp)<input type="number" name="dp_paid" min="0" value="' + Number(b.dp_paid || 0) + '"></label>' +
-      '<label>Catatan<input name="notes" value="' + esc(b.admin_notes || b.notes || "") + '"></label>' +
+      '<label>Catatan<input name="notes" value="' + esc(b.admin_notes || "") + '"></label>' +
       '<div class="full row-gap"><button class="btn btn-gold btn-sm" type="submit">Simpan</button>' +
       '<button class="btn btn-outline btn-sm" type="button" data-bk-wa>WhatsApp Klien</button></div></form></div>'
     ).join("") : '<p class="muted">Belum ada booking.</p>') + "</div>";
@@ -1009,7 +1016,7 @@ function renderAdminTab() {
 const ENTITY_DEFS = [
   { entity: "package", title: "Paket", listKey: "packages", fields: [
     ["name", "Nama paket", "text"], ["price", "Harga (Rp)", "number"], ["desc", "Deskripsi", "text"],
-    ["features", "Fitur (satu per baris)", "lines"], ["sort", "Urutan", "number"],
+    ["features", "Fitur (satu per baris)", "lines"], ["included_companions", "Pendamping termasuk paket (orang)", "number"], ["sort", "Urutan", "number"],
     ["featured", "Unggulan", "check"], ["active", "Aktif", "check"] ] },
   { entity: "addon", title: "Add-on", listKey: "addons", fields: [
     ["name", "Nama add-on", "text"], ["price", "Harga (Rp)", "number"], ["active", "Aktif", "check"] ] },
@@ -1026,7 +1033,7 @@ const ENTITY_DEFS = [
 function fieldHtml([key, label, type], item) {
   const v = item ? item[key] : "";
   if (type === "check") return '<label class="check"><input type="checkbox" name="' + key + '"' +
-    (v !== false ? " checked" : "") + "> " + label + "</label>";
+    ((v === true || v === 1 || v === "1") ? " checked" : "") + "> " + label + "</label>";
   if (type === "lines") return '<label class="full">' + label + '<textarea name="' + key + '" rows="4">' +
     esc(Array.isArray(v) ? v.join("\n") : v || "") + "</textarea></label>";
   if (type === "textarea") return '<label class="full">' + label + '<textarea name="' + key + '" rows="3">' + esc(v || "") + "</textarea></label>";
@@ -1048,7 +1055,7 @@ function renderAdminContent(c, d) {
       items.map((item) =>
         '<div class="admin-card"><h4>' + esc(item.name || item.title || item.q || item.code || "(tanpa judul)") +
         (def.entity === "referral" ? ' <span class="badge">Lead ' + (item.lead_count || 0) + " · Booking " + (item.booking_count || 0) + "</span>" : "") +
-        (item.active === false ? ' <span class="badge">Nonaktif</span>' : "") + "</h4>" +
+        (item.active === false || item.active === 0 ? ' <span class="badge">Nonaktif</span>' : "") + "</h4>" +
         (def.entity === "portfolio" && item.img ? '<img src="' + esc(item.img) + '" alt="" style="max-height:140px;border-radius:10px">' : "") +
         '<form class="admin-form" data-entity-form="' + def.entity + '" data-id="' + esc(item.id) + '">' +
         def.fields.map((f) => fieldHtml(f, item)).join("") +
@@ -1141,6 +1148,18 @@ function compressImage(file) {
       while (dataUrl.length > 700 * 1024 * 1.37 && quality > 0.35) {
         quality -= 0.12;
         dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+      // Foto sangat besar/potret: kecilkan dimensi bertahap sampai muat.
+      let shrink = 0.8;
+      while (dataUrl.length > 700 * 1024 * 1.37 && shrink > 0.2) {
+        const c2 = document.createElement("canvas");
+        c2.width = Math.max(320, Math.round(canvas.width * shrink));
+        c2.height = Math.max(320, Math.round(canvas.height * shrink));
+        const x2 = c2.getContext("2d");
+        x2.fillStyle = "#fffdf9"; x2.fillRect(0, 0, c2.width, c2.height);
+        x2.drawImage(canvas, 0, 0, c2.width, c2.height);
+        dataUrl = c2.toDataURL("image/jpeg", 0.72);
+        shrink -= 0.15;
       }
       resolve(dataUrl);
     };

@@ -271,10 +271,10 @@ let bookingCode;
     },
   });
   assert.equal(res.status, 200, JSON.stringify(res.data));
-  // estimate = 3.500.000 + 1*350.000 + 500.000 = 4.350.000
-  assert.equal(res.data.estimate, 4350000);
-  // dp = 30% * 4.350.000 - 750.000 = 555.000
-  assert.equal(res.data.dp_due, 555000);
+  // estimate = 3.500.000 + pendamping termasuk paket (0) + 500.000 = 4.000.000
+  assert.equal(res.data.estimate, 4000000);
+  // dp = 30% * 4.000.000 - 750.000 = 450.000
+  assert.equal(res.data.dp_due, 450000);
   assert.equal(res.data.trial_credit, 750000);
   assert.match(res.data.code, /^FB-[A-Z0-9]{6}$/);
   bookingCode = res.data.code;
@@ -355,8 +355,8 @@ let bookingCode;
   assert.equal(st.data.status, "Baru");
   assert.equal(st.data.date, dateBooking);
   assert.equal(st.data.package_name, "Signature");
-  assert.equal(st.data.estimate, 4350000);
-  assert.equal(st.data.dp_due, 555000);
+  assert.equal(st.data.estimate, 4000000);
+  assert.equal(st.data.dp_due, 450000);
 
   const wrongWa = await call(`/api/status?code=${bookingCode}&whatsapp=089999999999`);
   assert.equal(wrongWa.status, 404);

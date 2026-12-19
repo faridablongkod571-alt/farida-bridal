@@ -69,11 +69,12 @@ function isValidDateStr(s) {
 function normalizeWhatsapp(raw) {
   let digits = String(raw ?? "").replace(/\D/g, "");
   if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  else if (digits.startsWith("8")) digits = "62" + digits;
   return digits;
 }
 
 function validWhatsapp(normalized) {
-  return /^\d{9,15}$/.test(normalized);
+  return /^628\d{7,12}$/.test(normalized);
 }
 
 function cleanStr(v, max = 500) {
@@ -268,6 +269,8 @@ const SEED_FAQS = [
 ];
 
 async function seedIfEmpty(db) {
+  const seeded = await qFirst(db, "SELECT v FROM settings WHERE k = '__seeded'");
+  if (seeded) return;
   const settingsCount = await qFirst(db, "SELECT COUNT(*) AS c FROM settings");
   if (!settingsCount || settingsCount.c === 0) {
     for (const [k, v] of Object.entries(SEED_SETTINGS)) {
@@ -320,6 +323,11 @@ async function seedIfEmpty(db) {
     }
   }
   // referrals sengaja kosong.
+  // Seed hanya sekali: konten contoh yang dihapus admin tidak bangkit lagi.
+  await qRun(db, "INSERT OR REPLACE INTO settings (k, v) VALUES ('__seeded', '1')");
+  // Paket bawaan: pendamping termasuk sesuai fitur.
+  await qRun(db, "UPDATE packages SET included_companions = 1 WHERE name = 'Signature' AND COALESCE(included_companions,0) = 0");
+  await qRun(db, "UPDATE packages SET included_companions = 2 WHERE name LIKE 'Royal%' AND COALESCE(included_companions,0) = 0");
 }
 
 const schemaReady = new WeakMap();
@@ -328,6 +336,14 @@ function ensureSchema(db) {
   if (!p) {
     p = (async () => {
       for (const stmt of SCHEMA) await qRun(db, stmt);
+      for (const alter of [
+        "ALTER TABLE packages ADD COLUMN included_companions INTEGER DEFAULT 0",
+        "ALTER TABLE bookings ADD COLUMN admin_notes TEXT DEFAULT ''",
+        "CREATE INDEX IF NOT EXISTS idx_bookings_date_status ON bookings(date, status)",
+        "CREATE INDEX IF NOT EXISTS idx_holds_date_status ON holds(date, status, expires_at)",
+        "CREATE INDEX IF NOT EXISTS idx_leads_referral ON leads(referral_code)",
+        "CREATE INDEX IF NOT EXISTS idx_login_ip_ts ON login_attempts(ip, ts)",
+      ]) { try { await qRun(db, alter); } catch (_) { /* kolom sudah ada */ } }
       await seedIfEmpty(db);
     })();
     schemaReady.set(db, p);
@@ -370,7 +386,7 @@ function parseFeatures(v) {
 }
 
 function shapePackage(p) {
-  return { ...p, price: toInt(p.price), featured: toInt(p.featured), active: toInt(p.active), sort: toInt(p.sort), features: parseFeatures(p.features) };
+  return { ...p, price: toInt(p.price), featured: toInt(p.featured), active: toInt(p.active), sort: toInt(p.sort), included_companions: toInt(p.included_companions), features: parseFeatures(p.features) };
 }
 
 async function needsSetup(db) {
@@ -413,6 +429,10 @@ async function handleSite(db) {
 // ---------------------------------------------------------------------------
 
 async function parseJsonBody(request) {
+  const ct = (request.headers.get("content-type") || "").toLowerCase();
+  if (!ct.includes("application/json")) return { error: err("Format data tidak valid.", 415) };
+  const len = Number(request.headers.get("content-length") || 0);
+  if (len > MAX_BODY_BYTES) return { error: err("Ukuran data terlalu besar.", 413) };
   const text = await request.text();
   if (text.length > MAX_BODY_BYTES) return { error: err("Ukuran data terlalu besar.", 413) };
   if (!text.trim()) return { body: {} };
@@ -433,6 +453,7 @@ function validatePersonDate(body) {
   if (!validWhatsapp(whatsapp)) return { error: err("Nomor WhatsApp tidak valid.") };
   if (!isValidDateStr(date)) return { error: err("Tanggal tidak valid.") };
   if (date < todayWita()) return { error: err("Tanggal tidak boleh di masa lalu.") };
+  if (date > todayWita(730)) return { error: err("Tanggal terlalu jauh. Maksimal 2 tahun dari sekarang, silakan konsultasi ke owner.") };
   return { name, whatsapp, date };
 }
 
@@ -446,6 +467,9 @@ async function resolveReferral(db, rawCode) {
 
 async function dateConflict(db, date, whatsapp) {
   await qRun(db, "UPDATE holds SET status = 'expired' WHERE status = 'active' AND expires_at <= ?", Date.now());
+  // Booking baru tanpa DP lebih dari 3 hari otomatis lepas agar tanggal tidak terkunci selamanya.
+  await qRun(db, "UPDATE bookings SET status = 'Batal' WHERE status = 'Baru' AND COALESCE(dp_paid,0) = 0 AND created_at < ?",
+    new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString());
   const blocked = await qFirst(db, "SELECT id FROM blocked_dates WHERE date = ?", date);
   if (blocked) return "Tanggal tersebut tidak tersedia.";
   const booked = await qFirst(db, "SELECT id FROM bookings WHERE date = ? AND status != 'Batal'", date);
@@ -542,15 +566,21 @@ async function handleBooking(db, body) {
   const conflict = await dateConflict(db, date, whatsapp);
   if (conflict) return err(conflict, 409);
 
-  const companions = Math.min(50, Math.max(0, toInt(body.companions, 0)));
+  const companionsRaw = Number(body.companions || 0);
+  if (!Number.isFinite(companionsRaw) || companionsRaw < 0 || companionsRaw > 30) return err("Jumlah pendamping maksimal 30 orang.");
+  const companions = Math.round(companionsRaw);
   const addons = await resolveAddons(db, body.addons ?? body.addon_ids ?? body.addonIds);
   const settings = await getSettings(db);
   const trial = body.trial === true || body.trial === 1 || body.trial === "1" || body.trial === "true" ? 1 : 0;
 
+  const billableCompanions = Math.max(0, companions - toInt(pkg.included_companions));
   const estimate =
-    toInt(pkg.price) + companions * settings.companion_price + addons.reduce((sum, a) => sum + a.price, 0);
-  const appliedTrialCredit = trial && settings.trial_active ? settings.trial_credit : 0;
-  const dpDue = Math.max(0, Math.round((estimate * settings.dp_percent) / 100) - appliedTrialCredit);
+    toInt(pkg.price) + billableCompanions * settings.companion_price + addons.reduce((sum, a) => sum + a.price, 0);
+  const grossDp = Math.round((estimate * settings.dp_percent) / 100);
+  // Kredit trial tidak membuat DP nol: DP minimum Rp100.000 (atau sebesar DP bila lebih kecil).
+  const appliedTrialCredit = trial && settings.trial_active
+    ? Math.min(settings.trial_credit, Math.max(0, grossDp - Math.min(100000, grossDp))) : 0;
+  const dpDue = grossDp - appliedTrialCredit;
 
   const code = await uniqueCode(db, "bookings", "FB-");
   try {
@@ -588,8 +618,8 @@ async function handleHold(db, body) {
   const { name, whatsapp, date } = person;
 
   const pkg = await resolvePackage(db, body);
-  const packageName = pkg ? pkg.name : cleanStr(body.package_name ?? body.packageName, 200);
-  if (!packageName) return err("Paket tidak ditemukan.");
+  if (!pkg) return err("Paket tidak ditemukan. Silakan pilih paket yang tersedia.");
+  const packageName = pkg.name;
 
   const referral = await resolveReferral(db, body.referral_code ?? body.referralCode ?? body.referral);
   if (referral.error) return referral.error;
@@ -672,11 +702,7 @@ async function handleStatus(db, url) {
 // ---------------------------------------------------------------------------
 
 function clientIp(request) {
-  return (
-    request.headers.get("cf-connecting-ip") ||
-    (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
-    "unknown"
-  );
+  return request.headers.get("cf-connecting-ip") || "unknown";
 }
 
 function parseCookies(request) {
@@ -716,14 +742,21 @@ async function handleSetup(db, body) {
   if (!(await needsSetup(db))) return err("Admin sudah dibuat. Silakan masuk.", 409);
   const password = String(body.password ?? "");
   if (password.length < 10) return err("Kata sandi minimal 10 karakter.");
+  if (password.length > 128) return err("Kata sandi maksimal 128 karakter.");
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iter = 100000;
   const hash = await hashPassword(password, salt, iter);
-  await qRun(
-    db,
-    "INSERT INTO admin_auth (id, hash, salt, iter, created_at) VALUES (1, ?, ?, ?, ?)",
-    hash, bytesToBase64(salt), iter, nowIso()
-  );
+  try {
+    await qRun(
+      db,
+      "INSERT INTO admin_auth (id, hash, salt, iter, created_at) VALUES (1, ?, ?, ?, ?)",
+      hash, bytesToBase64(salt), iter, nowIso()
+    );
+  } catch (e) {
+    if (String(e?.message || e).toLowerCase().includes("unique") || String(e?.message || e).toLowerCase().includes("constraint"))
+      return err("Admin sudah dibuat. Silakan masuk.", 409);
+    throw e;
+  }
   await audit(db, "setup", "Admin pertama dibuat");
   const session = await createSession(db);
   return json({ ok: true, csrf: session.csrf }, 200, { "Set-Cookie": session.cookie });
@@ -739,6 +772,7 @@ async function handleLogin(db, request, body) {
   if (!auth) return err("Admin belum dibuat. Lakukan setup terlebih dahulu.", 409);
 
   const password = String(body.password ?? "");
+  if (password.length > 128) return err("Kata sandi salah.", 401);
   const computed = await hashPassword(password, base64ToBytes(auth.salt), toInt(auth.iter, 100000));
   const ok = timingSafeEqual(computed, auth.hash);
   await qRun(db, "INSERT INTO login_attempts (ip, ts, ok) VALUES (?, ?, ?)", ip, Date.now(), ok ? 1 : 0);
@@ -801,7 +835,7 @@ async function handleAdminData(db) {
 
 // Whitelist kolom per entity; nama tabel/kolom hanya dari konstanta ini.
 const ENTITIES = {
-  package: { table: "packages", columns: ["name", "price", "desc", "features", "featured", "active", "sort"] },
+  package: { table: "packages", columns: ["name", "price", "desc", "features", "featured", "active", "sort", "included_companions"] },
   addon: { table: "addons", columns: ["name", "price", "active"] },
   portfolio: { table: "portfolio", columns: ["title", "category", "img", "active", "sort"] },
   testimonial: { table: "testimonials", columns: ["name", "text", "event", "active"] },
@@ -810,7 +844,7 @@ const ENTITIES = {
   blocked: { table: "blocked_dates", columns: ["date", "note"] },
 };
 
-const INT_COLUMNS = new Set(["price", "sort"]);
+const INT_COLUMNS = new Set(["price", "sort", "included_companions"]);
 const BOOL_COLUMNS = new Set(["featured", "active"]);
 
 function coerceColumn(col, value) {
@@ -837,7 +871,14 @@ async function handleAdminSave(db, body) {
       if (key === "trial_credit" || key === "companion_price") value = String(Math.max(0, toInt(item[key], 0)));
       else if (key === "dp_percent") value = String(Math.min(100, Math.max(0, toInt(item[key], 30))));
       else if (key === "trial_active") value = toBoolInt(item[key], 1) ? "1" : "0";
-      else if (key === "whatsapp") value = normalizeWhatsapp(item[key]);
+      else if (key === "whatsapp") {
+        value = normalizeWhatsapp(item[key]);
+        if (value && !validWhatsapp(value)) return err("Nomor WhatsApp owner tidak valid. Contoh: 081234567890.");
+      } else if (key === "instagram") {
+        value = cleanStr(item[key], 200).replace(/^@/, "");
+        if (value && !/^[A-Za-z0-9._]{1,60}$/.test(value.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/$/, "")))
+          return err("Instagram tidak valid. Isi username saja, contoh: farida.bridal");
+      }
       else value = cleanStr(item[key], 1000);
       await qRun(
         db,
@@ -862,6 +903,15 @@ async function handleAdminSave(db, body) {
   if (entity === "referral" && "code" in item && cleanStr(item.code, 64).length < 2) {
     return err("Kode referral minimal 2 karakter.");
   }
+  if ((entity === "package" || entity === "addon") && "name" in item && cleanStr(item.name, 200).length < 2)
+    return err("Nama wajib diisi.");
+  if ((entity === "package" || entity === "addon") && "price" in item && toInt(item.price) <= 0)
+    return err("Harga harus lebih dari Rp0.");
+  if (entity === "portfolio" && "title" in item && cleanStr(item.title, 200).length < 2)
+    return err("Judul foto wajib diisi.");
+  if (entity === "portfolio" && "img" in item && item.img &&
+      !/^(\/img\/|https:\/\/)/.test(cleanStr(item.img, 1000)))
+    return err("URL foto harus diawali https:// atau hasil unggahan.");
 
   const values = cols.map((c) => coerceColumn(c, item[c]));
   const id = item.id !== undefined && item.id !== null && item.id !== "" ? toInt(item.id) : null;
@@ -902,9 +952,11 @@ async function handleAdminDelete(db, body) {
   if (!def) return err("Entity tidak dikenal.");
   const id = toInt(body.id, 0);
   if (!id) return err("ID tidak valid.");
-  const existing = await qFirst(db, `SELECT id FROM ${def.table} WHERE id = ?`, id);
+  const existing = await qFirst(db, `SELECT * FROM ${def.table} WHERE id = ?`, id);
   if (!existing) return err("Data tidak ditemukan.", 404);
   await qRun(db, `DELETE FROM ${def.table} WHERE id = ?`, id);
+  if (entity === "portfolio" && existing.img && String(existing.img).startsWith("/img/"))
+    await qRun(db, "DELETE FROM images WHERE id = ?", String(existing.img).slice(5));
   await audit(db, "delete", `${entity} #${id}`);
   return json({ ok: true });
 }
@@ -912,8 +964,14 @@ async function handleAdminDelete(db, body) {
 async function handleAdminBooking(db, body) {
   const id = toInt(body.id, 0);
   if (!id) return err("ID tidak valid.");
-  const existing = await qFirst(db, "SELECT id FROM bookings WHERE id = ?", id);
+  const existing = await qFirst(db, "SELECT * FROM bookings WHERE id = ?", id);
   if (!existing) return err("Booking tidak ditemukan.", 404);
+  if ("dp_paid" in body && toInt(body.dp_paid) > toInt(existing.estimate))
+    return err("DP dibayar tidak boleh melebihi estimasi total.");
+  if ("status" in body && existing.status === "Batal" && body.status !== "Batal") {
+    const conflict = await dateConflict(db, existing.date, existing.whatsapp);
+    if (conflict) return err("Tanggal sudah terisi pelanggan lain, booking ini tidak bisa diaktifkan lagi.", 409);
+  }
   const sets = [];
   const values = [];
   if ("status" in body) {
@@ -926,7 +984,7 @@ async function handleAdminBooking(db, body) {
     values.push(Math.max(0, toInt(body.dp_paid, 0)));
   }
   if ("notes" in body) {
-    sets.push("notes = ?");
+    sets.push("admin_notes = ?");
     values.push(cleanStr(body.notes, 1000));
   }
   if (sets.length === 0) return err("Tidak ada perubahan.");
@@ -972,7 +1030,7 @@ async function handleAdminHold(db, body) {
   if (!hold) return err("Hold tidak ditemukan.", 404);
 
   if (action === "extend") {
-    if (hold.status !== "active") return err("Hold tidak aktif.", 409);
+    if (hold.status !== "active" || hold.expires_at <= Date.now()) return err("Hold sudah berakhir dan tidak bisa diperpanjang.", 409);
     const expiresAt = Math.max(Date.now(), hold.expires_at) + HOLD_MS;
     await qRun(db, "UPDATE holds SET expires_at = ? WHERE id = ?", expiresAt, id);
     await audit(db, "hold", `Perpanjang hold ${hold.code}`);
@@ -985,8 +1043,11 @@ async function handleAdminHold(db, body) {
     return json({ ok: true });
   }
   if (action === "convert") {
-    if (hold.status !== "active") return err("Hold tidak aktif.", 409);
-    const pkg = await qFirst(db, "SELECT * FROM packages WHERE name = ? COLLATE NOCASE", hold.package_name);
+    if (hold.status !== "active" || hold.expires_at <= Date.now()) return err("Hold sudah berakhir, minta klien mengamankan ulang tanggalnya.", 409);
+    const conflict = await dateConflict(db, hold.date, hold.whatsapp);
+    if (conflict) return err(conflict, 409);
+    const pkg = await qFirst(db, "SELECT * FROM packages WHERE name = ? COLLATE NOCASE AND active = 1", hold.package_name);
+    if (!pkg) return err("Paket pada hold ini sudah tidak aktif. Perbarui paket dulu di Konten.", 409);
     const settings = await getSettings(db);
     const estimate = pkg ? toInt(pkg.price) : 0;
     const dpDue = Math.round((estimate * settings.dp_percent) / 100);
@@ -1029,6 +1090,8 @@ async function handleAdminUpload(db, body) {
   if ((mime === "image/jpeg" && !isJpeg) || (mime === "image/png" && !isPng) || (mime === "image/webp" && !isWebp)) {
     return err("Data gambar tidak valid.");
   }
+  const imgCount = await qFirst(db, "SELECT COUNT(*) AS c FROM images");
+  if (imgCount && imgCount.c >= 300) return err("Penyimpanan foto penuh. Hapus foto lama yang tidak dipakai dulu.", 413);
   const id = randomHex(12);
   await qRun(db, "INSERT INTO images (id, mime, data, created_at) VALUES (?, ?, ?, ?)", id, mime, b64, nowIso());
   await audit(db, "upload", `Gambar ${id} (${mime}, ${bytes.length} byte)`);
