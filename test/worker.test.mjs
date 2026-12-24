@@ -142,7 +142,7 @@ const dateBlocked = futureDate(32);
   assert.equal(signature.price, 3500000);
   assert.equal(signature.featured, 1);
   assert.ok(Array.isArray(signature.features) && signature.features.length > 0);
-  assert.ok(data.packages.every((p) => p.desc.includes("(harga contoh)")));
+  assert.ok(data.packages.every((p) => /harga contoh/i.test(p.desc)));
   assert.equal(data.addons.length, 4);
   assert.equal(data.portfolio.length, 12);
   assert.ok(data.portfolio.every((p) => p.img.startsWith("https://images.pexels.com/photos/")));
@@ -489,7 +489,7 @@ let bookingCode;
   const site = await call("/api/site");
   assert.equal(site.data.settings.companion_price, 400000);
   assert.equal(site.data.settings.whatsapp, "6281234567890");
-  assert.ok((site.res.headers.get("content-security-policy") || "").includes("img-src 'self' data: https:"));
+  assert.ok((site.res.headers.get("content-security-policy") || "").includes("img-src 'self' data: blob: https:"));
   const essential = site.data.packages.find((x) => x.name === "Essential");
   const retouch = site.data.addons.find((x) => /retouch/i.test(x.name));
   const bk = await call("/api/booking", { method: "POST", body: {
@@ -503,6 +503,201 @@ let bookingCode;
   assert.ok(js.includes("normalizeWaNum"), "WA owner format 08 harus dinormalisasi");
   assert.ok(css.includes("photo-reveal") && css.includes("shimmer"), "animasi foto elegan harus ada");
   ok("audit final: addon_ids terhitung, harga pendamping dari pengaturan, WA 08 dinormalisasi, animasi foto");
+}
+
+// --- 14. Keamanan: settings atomik, URL hero, batas nominal, kode referral ---
+{
+  const partial = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { area: "AREA-SEHARUSNYA-TIDAK-TERSIPAN", whatsapp: "123" } } });
+  assert.equal(partial.status, 400);
+  const site = await call("/api/site");
+  assert.notEqual(site.data.settings.area, "AREA-SEHARUSNYA-TIDAK-TERSIPAN", "settings gagal tidak boleh tersimpan sebagian");
+  // Data client tidak bocor lewat API publik.
+  assert.ok(!site.text.includes("Sinta Maharani"), "nama client tidak boleh ada di /api/site");
+  assert.ok(!site.text.includes("6285711112222"), "nomor WA client tidak boleh ada di /api/site");
+  assert.ok((site.res.headers.get("strict-transport-security") || "").includes("max-age="));
+  assert.equal(site.res.headers.get("x-frame-options"), "DENY");
+
+  const badHero = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { hero_img: "javascript:alert(1)" } } });
+  assert.equal(badHero.status, 400);
+  const hugeTrial = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { trial_credit: 2000000000 } } });
+  assert.equal(hugeTrial.status, 400);
+  const hugePrice = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "package", item: { id: signatureId, price: 2000000000 } } });
+  assert.equal(hugePrice.status, 400);
+  const badRef = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "referral", item: { code: "KODE JELEK!", name: "X", type: "pelanggan", active: 1 } } });
+  assert.equal(badRef.status, 400);
+  const anonSave = await call("/api/admin/save", { method: "POST",
+    body: { entity: "settings", item: { area: "X" } } });
+  assert.equal(anonSave.status, 401);
+  ok("keamanan: settings atomik, hero/nominal/referral divalidasi, publik tanpa PII client, header lengkap");
+}
+
+// --- 15. Keamanan upload: dimensi raksasa & file palsu ditolak; foto bersama tidak ikut terhapus ---
+{
+  const pngHeader = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(pngHeader, 0);
+  pngHeader.writeUInt32BE(13, 8);
+  pngHeader.write("IHDR", 12, "ascii");
+  pngHeader.writeUInt32BE(100000, 16);
+  pngHeader.writeUInt32BE(100000, 20);
+  const bomb = await call("/api/admin/upload", { method: "POST", cookie, csrf,
+    body: { data_url: `data:image/png;base64,${pngHeader.toString("base64")}` } });
+  assert.equal(bomb.status, 413, "PNG kecil berdimensi raksasa harus ditolak");
+  const fakeJpeg = await call("/api/admin/upload", { method: "POST", cookie, csrf,
+    body: { data_url: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0x00, 0x01, 0x02, 0x03]).toString("base64")}` } });
+  assert.equal(fakeJpeg.status, 400, "JPEG bermagic-bytes saja tanpa struktur harus ditolak");
+  // Header JPEG valid (APP0 + SOF0 800x1000) dan WebP VP8X valid harus diterima parser dimensi.
+  const jpegHeader = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+    0xff, 0xc0, 0x00, 0x11, 0x08, 0x03, 0xe8, 0x03, 0x20, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
+    0xff, 0xd9,
+  ]);
+  const okJpeg = await call("/api/admin/upload", { method: "POST", cookie, csrf,
+    body: { data_url: `data:image/jpeg;base64,${jpegHeader.toString("base64")}` } });
+  assert.equal(okJpeg.status, 200, "JPEG berstruktur valid harus diterima");
+  const webpHeader = Buffer.alloc(30);
+  webpHeader.write("RIFF", 0, "ascii"); webpHeader.writeUInt32LE(22, 4);
+  webpHeader.write("WEBP", 8, "ascii"); webpHeader.write("VP8X", 12, "ascii");
+  webpHeader.writeUInt32LE(10, 16);
+  webpHeader[24] = 0x1f; webpHeader[25] = 0x03; // lebar-1 = 799
+  webpHeader[27] = 0xe7; webpHeader[28] = 0x03; // tinggi-1 = 999
+  const okWebp = await call("/api/admin/upload", { method: "POST", cookie, csrf,
+    body: { data_url: `data:image/webp;base64,${webpHeader.toString("base64")}` } });
+  assert.equal(okWebp.status, 200, "WebP VP8X valid harus diterima");
+
+  const pngB64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+  const up = await call("/api/admin/upload", { method: "POST", cookie, csrf,
+    body: { data_url: `data:image/png;base64,${pngB64}` } });
+  assert.equal(up.status, 200);
+  const pf = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "portfolio", item: { title: "Foto Uji Bersama", category: "Akad", img: up.data.url, active: 1, sort: 99 } } });
+  assert.equal(pf.status, 200);
+  const hero = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { hero_img: up.data.url } } });
+  assert.equal(hero.status, 200);
+  const delPf = await call("/api/admin/delete", { method: "POST", cookie, csrf,
+    body: { entity: "portfolio", id: pf.data.id } });
+  assert.equal(delPf.status, 200);
+  const stillThere = await worker.fetch(new Request(BASE + up.data.url), env);
+  assert.equal(stillThere.status, 200, "foto yang masih dipakai hero tidak boleh ikut terhapus");
+  await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "settings", item: { hero_img: "" } } });
+  const pf2 = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "portfolio", item: { title: "Foto Uji Sendiri", category: "Akad", img: up.data.url, active: 1, sort: 99 } } });
+  await call("/api/admin/delete", { method: "POST", cookie, csrf,
+    body: { entity: "portfolio", id: pf2.data.id } });
+  const gone = await worker.fetch(new Request(BASE + up.data.url), env);
+  assert.equal(gone.status, 404, "foto tanpa referensi harus ikut terhapus");
+  ok("keamanan upload: dimensi dibatasi, file palsu ditolak, hapus foto sadar referensi");
+}
+
+// --- 16. Status via POST + purge lead oleh admin ---
+{
+  const st = await call("/api/status", { method: "POST",
+    body: { code: bookingCode, whatsapp: "081234567890" },
+    headers: { "cf-connecting-ip": "203.0.113.30" } });
+  assert.equal(st.status, 200);
+  assert.equal(st.data.type, "booking");
+  const stWrong = await call("/api/status", { method: "POST",
+    body: { code: bookingCode, whatsapp: "089999999999" },
+    headers: { "cf-connecting-ip": "203.0.113.30" } });
+  assert.equal(stWrong.status, 404);
+
+  const lead = await call("/api/lead", { method: "POST",
+    body: { name: "Hapus Saya", whatsapp: "081299988877", source: "uji" },
+    headers: { "cf-connecting-ip": "203.0.113.31" } });
+  assert.equal(lead.status, 200);
+  const data = await call("/api/admin/data", { cookie });
+  const target = data.data.leads.find((l) => l.whatsapp === "6281299988877");
+  assert.ok(target);
+  const del = await call("/api/admin/delete", { method: "POST", cookie, csrf,
+    body: { entity: "lead", id: target.id } });
+  assert.equal(del.status, 200);
+  const data2 = await call("/api/admin/data", { cookie });
+  assert.ok(!data2.data.leads.some((l) => l.id === target.id), "lead terpurge tidak boleh muncul lagi");
+  const createLeadViaSave = await call("/api/admin/save", { method: "POST", cookie, csrf,
+    body: { entity: "lead", item: { name: "Palsu" } } });
+  assert.equal(createLeadViaSave.status, 400, "data client tidak boleh dibuat lewat save generik");
+  ok("status POST tanpa WA di URL, admin bisa purge lead, save generik tetap tertutup");
+}
+
+// --- 17. Anti-kunci tanggal & anti-spam per nomor WA ---
+{
+  const holdIp = { "cf-connecting-ip": "203.0.113.10" };
+  for (const d of [60, 61, 62]) {
+    const h = await call("/api/hold", { method: "POST", headers: holdIp,
+      body: { name: "Penahan", whatsapp: "081299990001", date: futureDate(d), package_id: signatureId } });
+    assert.equal(h.status, 200, JSON.stringify(h.data));
+  }
+  const hold4 = await call("/api/hold", { method: "POST", headers: holdIp,
+    body: { name: "Penahan", whatsapp: "081299990001", date: futureDate(63), package_id: signatureId } });
+  assert.equal(hold4.status, 429);
+
+  const bookIp = { "cf-connecting-ip": "203.0.113.11" };
+  for (const d of [70, 71, 72]) {
+    const b = await call("/api/booking", { method: "POST", headers: bookIp,
+      body: { name: "Pengunci", whatsapp: "081299990002", date: futureDate(d), package_id: signatureId } });
+    assert.equal(b.status, 200, JSON.stringify(b.data));
+  }
+  const book4 = await call("/api/booking", { method: "POST", headers: bookIp,
+    body: { name: "Pengunci", whatsapp: "081299990002", date: futureDate(73), package_id: signatureId } });
+  assert.equal(book4.status, 429);
+
+  const leadIp = { "cf-connecting-ip": "203.0.113.12" };
+  for (let i = 0; i < 10; i++) {
+    const l = await call("/api/lead", { method: "POST", headers: leadIp,
+      body: { name: "Spam", whatsapp: "081299990003", source: "uji" } });
+    assert.equal(l.status, 200);
+  }
+  const lead11 = await call("/api/lead", { method: "POST", headers: leadIp,
+    body: { name: "Spam", whatsapp: "081299990003", source: "uji" } });
+  assert.equal(lead11.status, 429);
+  ok("satu nomor WA tidak bisa mengunci banyak tanggal / membanjiri lead");
+}
+
+// --- 18. Rate limit & batas login tidak bisa dilewati request paralel ---
+{
+  const results = await Promise.all(Array.from({ length: 40 }, () =>
+    call("/api/status", { method: "POST",
+      body: { code: "FB-XXXXXX", whatsapp: "081200009999" },
+      headers: { "cf-connecting-ip": "203.0.113.20" } })));
+  assert.equal(results.filter((r) => r.status === 404).length, 30, "tepat 30 status lolos per jam per IP");
+  assert.equal(results.filter((r) => r.status === 429).length, 10);
+
+  const loginResults = await Promise.all(Array.from({ length: 12 }, () =>
+    call("/api/admin/login", { method: "POST",
+      body: { password: "tebakan-paralel-123" },
+      headers: { "cf-connecting-ip": "203.0.113.21" } })));
+  assert.ok(loginResults.filter((r) => r.status === 401).length <= 8,
+    "login paralel tidak boleh melewati 8 percobaan gagal");
+  assert.ok(loginResults.filter((r) => r.status === 429).length >= 4);
+  const locked = await call("/api/admin/login", { method: "POST",
+    body: { password: "kata-sandi-baru-456" },
+    headers: { "cf-connecting-ip": "203.0.113.21" } });
+  assert.equal(locked.status, 429, "IP terkunci tetap ditolak walau kata sandi benar");
+  const otherIp = await call("/api/admin/login", { method: "POST",
+    body: { password: "kata-sandi-baru-456" },
+    headers: { "cf-connecting-ip": "203.0.113.22" } });
+  assert.equal(otherIp.status, 200, "owner dari IP lain tetap bisa masuk");
+  cookie = sessionCookie(otherIp.res); csrf = otherIp.data.csrf;
+  ok("rate limit status & login atomik terhadap request paralel");
+}
+
+// --- 19. Tebakan kata sandi saat ini lewat sesi tercuri dibatasi ---
+{
+  const ip = { "cf-connecting-ip": "203.0.113.23" };
+  let last;
+  for (let i = 0; i < 11; i++) {
+    last = await call("/api/admin/password", { method: "POST", cookie, csrf, headers: ip,
+      body: { current: "tebakan-sesi-123", next: "kata-sandi-penyerang-123" } });
+    if (i < 10) assert.equal(last.status, 401);
+  }
+  assert.equal(last.status, 429);
+  ok("ganti kata sandi dibatasi 10 percobaan per jam per IP");
 }
 
 console.log(`\nSemua ${passed} grup test lulus.`);

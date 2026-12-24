@@ -7,6 +7,11 @@ const HOLD_MS = 24 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 800 * 1024;
 const COMPANION_PRICE = 350000;
+const MAX_MONEY = 1000000000; // batas wajar Rp1 miliar: cegah typo/overflow estimasi
+const MAX_IMAGE_PIXELS = 40000000; // cegah decompression bomb dari file kecil
+const MAX_ACTIVE_HOLDS_PER_WA = 3;
+const MAX_UNPAID_BOOKINGS_PER_WA = 3;
+const MAX_LEADS_PER_WA_PER_DAY = 10;
 const BOOKING_STATUSES = ["Baru", "Konsultasi", "DP", "Trial", "Lunas", "Selesai", "Batal"];
 const SETTINGS_KEYS = ["whatsapp", "instagram", "area", "tagline", "trial_credit", "trial_active", "dp_percent", "bridal_circle_text", "companion_price", "hero_img", "hero_secondary_img"];
 
@@ -26,7 +31,7 @@ function securityHeaders(extra = {}) {
       "script-src 'self' https://cdn.jsdelivr.net",
       "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: https:",
+      "img-src 'self' data: blob: https:",
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -195,11 +200,11 @@ const SEED_SETTINGS = {
   whatsapp: "",
   instagram: "",
   area: "Area layanan dapat diatur admin",
-  tagline: "Soft glam yang tetap terasa seperti diri Anda, di hari paling istimewa.",
+  tagline: "Pilih look, cek tanggal, lalu tahan tanggalnya 24 jam tanpa DP. Harga dan foto di halaman ini masih contoh, harga final tanyakan ke Farida.",
   trial_credit: "750000",
   trial_active: "1",
   dp_percent: "30",
-  bridal_circle_text: "Harga khusus acara keluarga, wisuda, dan bridesmaid untuk pelanggan setia Farida Bridal.",
+  bridal_circle_text: "Pernah makeup di Farida? Bagikan kode Anda ke sahabat yang akan menikah. Tanyakan apresiasi yang sedang berlaku ke Farida.",
   companion_price: "350000",
   hero_img: "",
   hero_secondary_img: "",
@@ -209,7 +214,7 @@ const SEED_PACKAGES = [
   {
     name: "Essential",
     price: 1850000,
-    desc: "Rias pengantin inti untuk akad atau resepsi yang intim dan elegan. (harga contoh)",
+    desc: "Harga contoh. Makeup pengantin untuk akad atau resepsi.",
     features: ["Makeup pengantin soft glam", "Hairdo / hijabdo", "Bulu mata premium", "Touch-up kit"],
     featured: 0,
     sort: 1,
@@ -217,7 +222,7 @@ const SEED_PACKAGES = [
   {
     name: "Signature",
     price: 3500000,
-    desc: "Paket terlaris Farida Bridal: tampilan lengkap dari akad hingga resepsi. (harga contoh)",
+    desc: "Harga contoh. Akad sampai resepsi, termasuk retouch.",
     features: ["Makeup akad + retouch resepsi", "Hairdo / hijabdo dua look", "Bulu mata premium", "Makeup 1 pendamping", "Touch-up kit eksklusif"],
     featured: 1,
     sort: 2,
@@ -225,7 +230,7 @@ const SEED_PACKAGES = [
   {
     name: "Royal Bridal",
     price: 6500000,
-    desc: "Pengalaman atelier penuh untuk hari istimewa yang tak terlupakan. (harga contoh)",
+    desc: "Harga contoh. Trial, akad, retouch resepsi, dan pendampingan sampai acara selesai.",
     features: ["Trial makeup termasuk", "Makeup akad + retouch resepsi", "Hairdo / hijabdo dua look", "Makeup 2 pendamping", "Pendampingan hingga acara selesai", "Touch-up kit eksklusif"],
     featured: 0,
     sort: 3,
@@ -255,17 +260,17 @@ const SEED_PORTFOLIO = [
 ];
 
 const SEED_TESTIMONIALS = [
-  ["Contoh — Rani", "Makeupnya lembut, tahan dari akad sampai resepsi, dan tetap terasa seperti saya.", "Testimoni contoh, ganti dari admin"],
-  ["Contoh — Sinta", "Timnya tenang dan rapi, hasil fotonya cantik di semua pencahayaan.", "Testimoni contoh, ganti dari admin"],
-  ["Contoh — Dewi", "Hijabdo-nya kokoh seharian dan riasannya tidak terasa berat.", "Testimoni contoh, ganti dari admin"],
+  ["Contoh — Rani", "Ini testimoni contoh, bukan kata pengantin asli. Ganti dengan testimoni asli dari panel admin.", "Testimoni contoh, ganti dari admin"],
+  ["Contoh — Sinta", "Ini testimoni contoh, bukan kata pengantin asli. Ganti dengan testimoni asli dari panel admin.", "Testimoni contoh, ganti dari admin"],
+  ["Contoh — Dewi", "Ini testimoni contoh, bukan kata pengantin asli. Ganti dengan testimoni asli dari panel admin.", "Testimoni contoh, ganti dari admin"],
 ];
 
 const SEED_FAQS = [
-  ["Berapa lama sebelum hari H sebaiknya booking?", "Sebaiknya 1–3 bulan sebelum hari H, terutama untuk tanggal akhir pekan. Anda dapat menahan tanggal selama 24 jam melalui fitur hold di website ini."],
-  ["Apakah tersedia trial makeup?", "Tersedia. Biaya trial dapat menjadi kredit yang mengurangi DP paket Anda sesuai ketentuan yang berlaku."],
-  ["Bagaimana sistem DP dan pelunasan?", "DP dibayarkan untuk mengunci tanggal, dan pelunasan dilakukan paling lambat pada hari H sebelum rias dimulai."],
-  ["Apakah bisa makeup untuk pendamping dan keluarga?", "Bisa. Tambahkan pendamping saat booking atau pilih add-on makeup pendamping."],
-  ["Area mana saja yang dilayani?", "Area layanan tercantum di website dan dapat diatur admin. Untuk lokasi di luar area, silakan konsultasikan melalui WhatsApp."],
+  ["Berapa lama sebelum hari H sebaiknya booking?", "Sebaiknya 1–3 bulan sebelum hari H, terutama untuk tanggal akhir pekan. Anda bisa tahan tanggal 24 jam tanpa DP dari website ini. Tanggal resmi terkunci setelah DP dikonfirmasi Farida."],
+  ["Apakah tersedia trial makeup?", "Tersedia. Biaya trial bisa mengurangi DP paket Anda. Ketentuannya tanyakan ke Farida."],
+  ["Bagaimana sistem DP dan pelunasan?", "Tanggal resmi terkunci setelah DP dikonfirmasi Farida. Pelunasan paling lambat hari H sebelum makeup dimulai."],
+  ["Apakah bisa makeup untuk pendamping dan keluarga?", "Bisa. Tambahkan pendamping yang ikut makeup saat booking."],
+  ["Area mana saja yang dilayani?", "Area layanan tercantum di website. Lokasi di luar area, tanyakan dulu lewat WhatsApp."],
 ];
 
 async function seedIfEmpty(db) {
@@ -343,6 +348,7 @@ function ensureSchema(db) {
         "CREATE INDEX IF NOT EXISTS idx_holds_date_status ON holds(date, status, expires_at)",
         "CREATE INDEX IF NOT EXISTS idx_leads_referral ON leads(referral_code)",
         "CREATE INDEX IF NOT EXISTS idx_login_ip_ts ON login_attempts(ip, ts)",
+        "CREATE INDEX IF NOT EXISTS idx_rate_ip_endpoint_ts ON rate_limits(ip, endpoint, ts)",
       ]) { try { await qRun(db, alter); } catch (_) { /* kolom sudah ada */ } }
       await seedIfEmpty(db);
     })();
@@ -365,11 +371,11 @@ async function getSettings(db) {
     instagram: raw.instagram || "",
     area: raw.area || "",
     tagline: raw.tagline || "",
-    trial_credit: Math.max(0, toInt(raw.trial_credit, 750000)),
+    trial_credit: Math.min(MAX_MONEY, Math.max(0, toInt(raw.trial_credit, 750000))),
     trial_active: raw.trial_active === "1" || raw.trial_active === "true",
     dp_percent: Math.min(100, Math.max(0, toInt(raw.dp_percent, 30))),
     bridal_circle_text: raw.bridal_circle_text || "",
-    companion_price: Math.max(0, toInt(raw.companion_price, COMPANION_PRICE)),
+    companion_price: Math.min(MAX_MONEY, Math.max(0, toInt(raw.companion_price, COMPANION_PRICE))),
     hero_img: raw.hero_img || "",
     hero_secondary_img: raw.hero_secondary_img || "",
   };
@@ -546,9 +552,16 @@ async function rateLimit(db, request, endpoint, max, windowMs) {
   const ip = clientIp(request);
   const since = Date.now() - windowMs;
   await qRun(db, "DELETE FROM rate_limits WHERE ts < ?", Date.now() - 24 * 60 * 60 * 1000);
-  const row = await qFirst(db, "SELECT COUNT(*) AS c FROM rate_limits WHERE ip = ? AND endpoint = ? AND ts > ?", ip, endpoint, since);
-  if (row && row.c >= max) return err("Terlalu banyak permintaan. Silakan coba lagi nanti atau hubungi owner.", 429);
-  await qRun(db, "INSERT INTO rate_limits (ip, endpoint, ts) VALUES (?, ?, ?)", ip, endpoint, Date.now());
+  // Atomik: cek+catat dalam satu statement agar request paralel tidak bisa
+  // sama-sama lolos sebelum salah satunya tercatat.
+  const res = await qRun(
+    db,
+    `INSERT INTO rate_limits (ip, endpoint, ts)
+     SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM rate_limits WHERE ip = ? AND endpoint = ? AND ts > ?) < ?`,
+    ip, endpoint, Date.now(), ip, endpoint, since, max
+  );
+  if (!res?.meta || res.meta.changes === 0)
+    return err("Terlalu banyak permintaan. Silakan coba lagi nanti atau hubungi owner.", 429);
   return null;
 }
 
@@ -565,6 +578,15 @@ async function handleBooking(db, body) {
 
   const conflict = await dateConflict(db, date, whatsapp);
   if (conflict) return err(conflict, 409);
+
+  // Satu nomor tidak boleh mengunci banyak tanggal dengan booking belum ber-DP.
+  const unpaid = await qFirst(
+    db,
+    "SELECT COUNT(*) AS c FROM bookings WHERE whatsapp = ? AND status = 'Baru' AND COALESCE(dp_paid,0) = 0",
+    whatsapp
+  );
+  if (unpaid && unpaid.c >= MAX_UNPAID_BOOKINGS_PER_WA)
+    return err("Anda sudah memiliki beberapa booking yang menunggu konfirmasi. Silakan hubungi owner melalui WhatsApp.", 429);
 
   const companionsRaw = Number(body.companions || 0);
   if (!Number.isFinite(companionsRaw) || companionsRaw < 0 || companionsRaw > 30) return err("Jumlah pendamping maksimal 30 orang.");
@@ -635,6 +657,14 @@ async function handleHold(db, body) {
   );
   if (own) return json({ ok: true, code: own.code, expires_at: own.expires_at });
 
+  const activeHolds = await qFirst(
+    db,
+    "SELECT COUNT(*) AS c FROM holds WHERE whatsapp = ? AND status = 'active' AND expires_at > ?",
+    whatsapp, Date.now()
+  );
+  if (activeHolds && activeHolds.c >= MAX_ACTIVE_HOLDS_PER_WA)
+    return err("Anda sudah menahan beberapa tanggal. Selesaikan booking atau hubungi owner melalui WhatsApp.", 429);
+
   const code = await uniqueCode(db, "holds", "FBH-");
   const expiresAt = Date.now() + HOLD_MS;
   try {
@@ -663,6 +693,13 @@ async function handleLead(db, body) {
   if (!validWhatsapp(whatsapp)) return err("Nomor WhatsApp tidak valid.");
   const referral = await resolveReferral(db, body.referral_code ?? body.referralCode ?? body.referral);
   if (referral.error) return referral.error;
+  const recentLeads = await qFirst(
+    db,
+    "SELECT COUNT(*) AS c FROM leads WHERE whatsapp = ? AND created_at > ?",
+    whatsapp, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  );
+  if (recentLeads && recentLeads.c >= MAX_LEADS_PER_WA_PER_DAY)
+    return err("Terlalu banyak permintaan. Silakan hubungi owner melalui WhatsApp.", 429);
   await createLead(db, {
     name, whatsapp,
     source: cleanStr(body.source, 64) || "website",
@@ -672,9 +709,9 @@ async function handleLead(db, body) {
   return json({ ok: true });
 }
 
-async function handleStatus(db, url) {
-  const code = cleanStr(url.searchParams.get("code"), 64);
-  const whatsapp = normalizeWhatsapp(url.searchParams.get("whatsapp"));
+async function handleStatus(db, codeRaw, whatsappRaw) {
+  const code = cleanStr(codeRaw, 64);
+  const whatsapp = normalizeWhatsapp(whatsappRaw);
   if (!code || !validWhatsapp(whatsapp)) return err("Kode dan nomor WhatsApp wajib diisi dengan benar.");
 
   const booking = await qFirst(db, "SELECT * FROM bookings WHERE code = ? COLLATE NOCASE AND whatsapp = ?", code, whatsapp);
@@ -764,19 +801,32 @@ async function handleSetup(db, body) {
 
 async function handleLogin(db, request, body) {
   const ip = clientIp(request);
-  const since = Date.now() - 15 * 60 * 1000;
-  const fails = await qFirst(db, "SELECT COUNT(*) AS c FROM login_attempts WHERE ip = ? AND ok = 0 AND ts > ?", ip, since);
-  if (fails && fails.c >= 8) return err("Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.", 429);
-
   const auth = await qFirst(db, "SELECT hash, salt, iter FROM admin_auth WHERE id = 1");
   if (!auth) return err("Admin belum dibuat. Lakukan setup terlebih dahulu.", 409);
 
   const password = String(body.password ?? "");
   if (password.length > 128) return err("Kata sandi salah.", 401);
+
+  // Reservasi percobaan secara atomik SEBELUM verifikasi PBKDF2 yang lambat,
+  // agar banyak request paralel tidak bisa melewati batas 8 gagal/15 menit.
+  // Baris reservasi berstatus gagal; diubah menjadi sukses bila kata sandi benar.
+  const since = Date.now() - 15 * 60 * 1000;
+  await qRun(db, "DELETE FROM login_attempts WHERE ts < ?", Date.now() - 30 * 24 * 60 * 60 * 1000);
+  await qRun(db, "DELETE FROM sessions WHERE expires <= ?", Date.now());
+  const reserved = await qRun(
+    db,
+    `INSERT INTO login_attempts (ip, ts, ok)
+     SELECT ?, ?, 0 WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND ok = 0 AND ts > ?) < 8`,
+    ip, Date.now(), ip, since
+  );
+  if (!reserved?.meta || reserved.meta.changes === 0)
+    return err("Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.", 429);
+
   const computed = await hashPassword(password, base64ToBytes(auth.salt), toInt(auth.iter, 100000));
   const ok = timingSafeEqual(computed, auth.hash);
-  await qRun(db, "INSERT INTO login_attempts (ip, ts, ok) VALUES (?, ?, ?)", ip, Date.now(), ok ? 1 : 0);
   if (!ok) return err("Kata sandi salah.", 401);
+  if (reserved.meta.last_row_id)
+    await qRun(db, "UPDATE login_attempts SET ok = 1 WHERE id = ?", reserved.meta.last_row_id);
 
   await audit(db, "login", `Login admin dari ${ip}`);
   const session = await createSession(db);
@@ -848,11 +898,13 @@ const INT_COLUMNS = new Set(["price", "sort", "included_companions"]);
 const BOOL_COLUMNS = new Set(["featured", "active"]);
 
 function coerceColumn(col, value) {
+  if (col === "price") return Math.min(MAX_MONEY, Math.max(0, toInt(value, 0)));
+  if (col === "included_companions") return Math.min(30, Math.max(0, toInt(value, 0)));
   if (INT_COLUMNS.has(col)) return Math.max(0, toInt(value, 0));
   if (BOOL_COLUMNS.has(col)) return toBoolInt(value, col === "active" ? 1 : 0);
   if (col === "features") {
-    if (Array.isArray(value)) return JSON.stringify(value.map((v) => cleanStr(v, 300)).filter(Boolean));
-    return JSON.stringify(parseFeatures(value));
+    if (Array.isArray(value)) return JSON.stringify(value.slice(0, 30).map((v) => cleanStr(v, 300)).filter(Boolean));
+    return JSON.stringify(parseFeatures(value).slice(0, 30).map((v) => cleanStr(v, 300)).filter(Boolean));
   }
   if (col === "code") return cleanStr(value, 64).toUpperCase();
   if (col === "img") return cleanStr(value, 1000);
@@ -865,10 +917,17 @@ async function handleAdminSave(db, body) {
   if (!item) return err("Data item tidak valid.");
 
   if (entity === "settings") {
+    // Validasi SEMUA dulu, baru tulis: kegagalan satu kolom tidak boleh
+    // meninggalkan pengaturan tersimpan sebagian.
+    const pending = [];
     for (const key of SETTINGS_KEYS) {
       if (!(key in item)) continue;
       let value;
-      if (key === "trial_credit" || key === "companion_price") value = String(Math.max(0, toInt(item[key], 0)));
+      if (key === "trial_credit" || key === "companion_price") {
+        const amount = toInt(item[key], 0);
+        if (amount < 0 || amount > MAX_MONEY) return err("Nominal pengaturan tidak wajar. Periksa kembali angkanya.");
+        value = String(amount);
+      }
       else if (key === "dp_percent") value = String(Math.min(100, Math.max(0, toInt(item[key], 30))));
       else if (key === "trial_active") value = toBoolInt(item[key], 1) ? "1" : "0";
       else if (key === "whatsapp") {
@@ -878,8 +937,15 @@ async function handleAdminSave(db, body) {
         value = cleanStr(item[key], 200).replace(/^@/, "");
         if (value && !/^[A-Za-z0-9._]{1,60}$/.test(value.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/$/, "")))
           return err("Instagram tidak valid. Isi username saja, contoh: farida.bridal");
+      } else if (key === "hero_img" || key === "hero_secondary_img") {
+        value = cleanStr(item[key], 1000);
+        if (value && !/^(\/img\/[A-Za-z0-9_-]{1,64}|https:\/\/)/.test(value))
+          return err("URL foto hero harus diawali https:// atau hasil unggahan.");
       }
       else value = cleanStr(item[key], 1000);
+      pending.push([key, value]);
+    }
+    for (const [key, value] of pending) {
       await qRun(
         db,
         "INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
@@ -900,13 +966,15 @@ async function handleAdminSave(db, body) {
   if (entity === "blocked" && "date" in item && !isValidDateStr(cleanStr(item.date, 10))) {
     return err("Tanggal tidak valid.");
   }
-  if (entity === "referral" && "code" in item && cleanStr(item.code, 64).length < 2) {
-    return err("Kode referral minimal 2 karakter.");
+  if (entity === "referral" && "code" in item && !/^[A-Za-z0-9_-]{2,64}$/.test(cleanStr(item.code, 64))) {
+    return err("Kode referral hanya boleh huruf, angka, strip, atau garis bawah (2–64 karakter).");
   }
   if ((entity === "package" || entity === "addon") && "name" in item && cleanStr(item.name, 200).length < 2)
     return err("Nama wajib diisi.");
   if ((entity === "package" || entity === "addon") && "price" in item && toInt(item.price) <= 0)
     return err("Harga harus lebih dari Rp0.");
+  if ((entity === "package" || entity === "addon") && "price" in item && toInt(item.price) > MAX_MONEY)
+    return err("Harga tidak wajar. Periksa kembali angkanya.");
   if (entity === "portfolio" && "title" in item && cleanStr(item.title, 200).length < 2)
     return err("Judul foto wajib diisi.");
   if (entity === "portfolio" && "img" in item && item.img &&
@@ -946,17 +1014,30 @@ async function handleAdminSave(db, body) {
   }
 }
 
+// Data client boleh dihapus admin (purge data palsu / permintaan client),
+// tetapi tidak boleh dibuat/diubah lewat endpoint save generik.
+const DELETE_ONLY_ENTITIES = { booking: "bookings", lead: "leads", hold: "holds" };
+
 async function handleAdminDelete(db, body) {
   const entity = cleanStr(body.entity, 32);
-  const def = ENTITIES[entity];
-  if (!def) return err("Entity tidak dikenal.");
+  const table = ENTITIES[entity]?.table || DELETE_ONLY_ENTITIES[entity];
+  if (!table) return err("Entity tidak dikenal.");
   const id = toInt(body.id, 0);
   if (!id) return err("ID tidak valid.");
-  const existing = await qFirst(db, `SELECT * FROM ${def.table} WHERE id = ?`, id);
+  const existing = await qFirst(db, `SELECT * FROM ${table} WHERE id = ?`, id);
   if (!existing) return err("Data tidak ditemukan.", 404);
-  await qRun(db, `DELETE FROM ${def.table} WHERE id = ?`, id);
-  if (entity === "portfolio" && existing.img && String(existing.img).startsWith("/img/"))
-    await qRun(db, "DELETE FROM images WHERE id = ?", String(existing.img).slice(5));
+  await qRun(db, `DELETE FROM ${table} WHERE id = ?`, id);
+  if (entity === "portfolio" && existing.img && String(existing.img).startsWith("/img/")) {
+    // Jangan hapus foto yang masih dipakai hero atau item portofolio lain.
+    const imgPath = String(existing.img);
+    const stillUsed = await qFirst(
+      db,
+      `SELECT id FROM portfolio WHERE img = ?
+       UNION ALL SELECT 1 AS id FROM settings WHERE k IN ('hero_img', 'hero_secondary_img') AND v = ? LIMIT 1`,
+      imgPath, imgPath
+    );
+    if (!stillUsed) await qRun(db, "DELETE FROM images WHERE id = ?", imgPath.slice(5));
+  }
   await audit(db, "delete", `${entity} #${id}`);
   return json({ ok: true });
 }
@@ -1065,6 +1146,53 @@ async function handleAdminHold(db, body) {
   return err("Aksi hold tidak dikenal.");
 }
 
+// Baca dimensi dari header gambar; null bila struktur tidak valid.
+// File kecil tetap bisa mendeklarasikan piksel raksasa (decompression bomb)
+// yang membebani browser client saat dirender.
+function imageDimensions(mime, b) {
+  try {
+    if (mime === "image/png") {
+      if (b.length < 24 || String.fromCharCode(...b.subarray(12, 16)) !== "IHDR") return null;
+      const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+      return { width: view.getUint32(16), height: view.getUint32(20) };
+    }
+    if (mime === "image/jpeg") {
+      let i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] !== 0xff) return null;
+        const marker = b[i + 1];
+        if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+        const len = (b[i + 2] << 8) | b[i + 3];
+        if (len < 2 || i + 2 + len > b.length) return null;
+        // SOF0/SOF1/SOF2 memuat tinggi & lebar.
+        if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2)
+          return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] };
+        if (marker === 0xda) return null; // scan data sebelum SOF: tidak valid
+        i += 2 + len;
+      }
+      return null;
+    }
+    if (mime === "image/webp") {
+      const kind = String.fromCharCode(...b.subarray(12, 16));
+      if (kind === "VP8X" && b.length >= 30) {
+        const w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16));
+        const h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16));
+        return { width: w, height: h };
+      }
+      if (kind === "VP8 " && b.length >= 30)
+        return { width: (b[26] | (b[27] << 8)) & 0x3fff, height: (b[28] | (b[29] << 8)) & 0x3fff };
+      if (kind === "VP8L" && b.length >= 25) {
+        const bits = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24);
+        return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+      }
+      return null;
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
 async function handleAdminUpload(db, body) {
   const dataUrl = String(body.data_url ?? body.dataUrl ?? "");
   const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
@@ -1090,6 +1218,10 @@ async function handleAdminUpload(db, body) {
   if ((mime === "image/jpeg" && !isJpeg) || (mime === "image/png" && !isPng) || (mime === "image/webp" && !isWebp)) {
     return err("Data gambar tidak valid.");
   }
+  const dims = imageDimensions(mime, bytes);
+  if (!dims || !dims.width || !dims.height) return err("Data gambar tidak valid.");
+  if (dims.width * dims.height > MAX_IMAGE_PIXELS)
+    return err("Dimensi gambar terlalu besar. Kompres atau perkecil foto dulu.", 413);
   const imgCount = await qFirst(db, "SELECT COUNT(*) AS c FROM images");
   if (imgCount && imgCount.c >= 300) return err("Penyimpanan foto penuh. Hapus foto lama yang tidak dipakai dulu.", 413);
   const id = randomHex(12);
@@ -1128,7 +1260,7 @@ async function handleApi(db, request, url) {
   if (method === "GET" && path === "/api/status") {
     const limited = await rateLimit(db, request, "status", 30, 60 * 60 * 1000);
     if (limited) return limited;
-    return handleStatus(db, url);
+    return handleStatus(db, url.searchParams.get("code"), url.searchParams.get("whatsapp"));
   }
   if (method === "GET" && path === "/api/admin/me") return handleMe(db, request);
 
@@ -1139,6 +1271,12 @@ async function handleApi(db, request, url) {
     if (path === "/api/booking" || path === "/api/hold" || path === "/api/lead") {
       const limited = await rateLimit(db, request, path, 20, 60 * 60 * 1000);
       if (limited) return limited;
+    }
+    if (path === "/api/status") {
+      // POST agar kode + nomor WA tidak masuk URL/log/history browser.
+      const limited = await rateLimit(db, request, "status", 30, 60 * 60 * 1000);
+      if (limited) return limited;
+      return handleStatus(db, body.code, body.whatsapp);
     }
     if (path === "/api/booking") return handleBooking(db, body);
     if (path === "/api/hold") return handleHold(db, body);
@@ -1164,8 +1302,18 @@ async function handleApi(db, request, url) {
       if (path === "/api/admin/booking") return handleAdminBooking(db, body);
       if (path === "/api/admin/lead") return handleAdminLead(db, body);
       if (path === "/api/admin/hold") return handleAdminHold(db, body);
-      if (path === "/api/admin/upload") return handleAdminUpload(db, body);
-      if (path === "/api/admin/password") return handleAdminPassword(db, session, body);
+      if (path === "/api/admin/upload") {
+        const limited = await rateLimit(db, request, "admin-upload", 60, 60 * 60 * 1000);
+        if (limited) return limited;
+        return handleAdminUpload(db, body);
+      }
+      if (path === "/api/admin/password") {
+        // Sesi tercuri tidak boleh menebak kata sandi saat ini tanpa batas
+        // untuk mengunci owner keluar.
+        const limited = await rateLimit(db, request, "admin-password", 10, 60 * 60 * 1000);
+        if (limited) return limited;
+        return handleAdminPassword(db, session, body);
+      }
       return err("Endpoint tidak ditemukan.", 404);
     }
   }
@@ -1210,8 +1358,7 @@ export default {
         // disembunyikan, panel tidak hidden, placeholder sesi langsung tampil.
         // app.js kemudian mengganti placeholder dengan form setup/login.
         const adminHtml = ASSETS.html
-          .replace("<title>FARIDA BRIDAL — Makeup Artist Pengantin Premium</title>",
-            "<title>Panel Admin — FARIDA BRIDAL</title>")
+          .replace(/<title>[^<]*<\/title>/, "<title>Panel Admin — FARIDA BRIDAL</title>")
           .replace("<body>", '<body class="admin-route">')
           .replace('<section class="admin hidden" id="adminPanel"',
             '<section class="admin" id="adminPanel"')

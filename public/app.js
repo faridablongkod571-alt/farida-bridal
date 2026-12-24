@@ -22,45 +22,45 @@ window.imgFallback = function (img) {
 const DEFAULTS = {
   settings: { whatsapp: "", instagram: "", area: "", tagline: "", trial_credit: 750000, trial_active: true, bridal_circle_text: "", dp_percent: 30, companion_price: 350000, hero_img: "", hero_secondary_img: "" },
   packages: [
-    { id: "essential", name: "Essential", price: 1850000, desc: "Untuk akad atau acara intim yang tetap berkesan.", featured: false, active: true, sort: 1,
-      features: ["Makeup pengantin 1 look", "Hairdo / hijab do sederhana", "Bulu mata premium", "Touch-up kit mini", "Konsultasi look via WhatsApp"] },
-    { id: "signature", name: "Signature", price: 3500000, desc: "Suite terlaris: akad hingga resepsi dengan retouch.", featured: true, active: true, sort: 2,
-      features: ["Makeup akad + retouch resepsi", "Hairdo / hijab do premium + aksesoris", "Bulu mata & produk premium", "Pendampingan hingga acara dimulai", "Touch-up kit lengkap", "Prioritas jadwal & konsultasi"] },
-    { id: "royal", name: "Royal", price: 6500000, desc: "Pengalaman atelier penuh untuk hari istimewa Anda.", featured: false, active: true, sort: 3,
-      features: ["Semua fasilitas Signature", "Trial makeup termasuk", "Makeup ibu pengantin (1 orang)", "Tim pendamping khusus", "Retouch & ganti look resepsi", "Dokumentasi behind-the-scenes"] },
+    { id: "essential", name: "Essential", price: 1850000, desc: "Harga contoh. Untuk akad atau acara kecil.", featured: false, active: true, sort: 1,
+      features: ["Makeup pengantin 1 look", "Hairdo / hijab do sederhana", "Bulu mata", "Touch-up kit mini", "Konsultasi look via WhatsApp"] },
+    { id: "signature", name: "Signature", price: 3500000, desc: "Harga contoh. Akad sampai resepsi, termasuk retouch.", featured: true, active: true, sort: 2,
+      features: ["Makeup akad + retouch resepsi", "Hairdo / hijab do + aksesoris", "Bulu mata", "Pendampingan hingga acara dimulai", "Touch-up kit lengkap", "Konsultasi look"] },
+    { id: "royal", name: "Royal", price: 6500000, desc: "Harga contoh. Paket paling lengkap di daftar ini.", featured: false, active: true, sort: 3,
+      features: ["Semua isi paket Signature", "Trial makeup termasuk", "Makeup ibu pengantin (1 orang)", "Tim pendamping", "Retouch & ganti look resepsi", "Dokumentasi behind-the-scenes"] },
   ],
   addons: [
     { id: "a1", name: "Makeup pendamping / bridesmaid", price: 350000, active: true },
     { id: "a2", name: "Makeup ibu pengantin", price: 500000, active: true },
     { id: "a3", name: "Hairdo / hijab do tambahan", price: 300000, active: true },
     { id: "a4", name: "Retouch & ganti look", price: 750000, active: true },
-    { id: "a5", name: "Sewa aksesoris premium", price: 250000, active: true },
+    { id: "a5", name: "Sewa aksesoris", price: 250000, active: true },
   ],
   portfolio: [
     [9787664, "Akad"], [30723898, "Hijab"], [10194023, "Resepsi"], [8857147, "Prewedding"],
     [12898461, "Hijab"], [10074791, "Resepsi"], [13795806, "Wisuda"], [31888305, "Prewedding"],
     [33998901, "Akad"], [3285177, "Adat"], [10258452, "Hijab"], [10074823, "Wisuda"],
-  ].map((p, i) => ({ id: "pf" + i, title: "Look " + p[1] + " " + (i + 1), category: p[1], img: px(p[0]), active: true, sort: i })),
+  ].map((p, i) => ({ id: "pf" + i, title: "Contoh look " + p[1] + " " + (i + 1), category: p[1], img: px(p[0]), active: true, sort: i })),
   testimonials: [
-    { id: "t1", name: "Pengantin Akad", event: "Akad Nikah", active: true, text: "Makeup-nya tahan dari pagi sampai malam, tetap flawless di foto. Rasanya tenang sekali didampingi." },
-    { id: "t2", name: "Pengantin Hijab", event: "Resepsi", active: true, text: "Hijab do-nya rapi dan nyaman seharian. Banyak tamu bertanya makeup di mana." },
-    { id: "t3", name: "Pengantin Adat", event: "Adat & Resepsi", active: true, text: "Detail adatnya diperhatikan sekali. Hasilnya mewah tapi tetap seperti diri saya." },
+    { id: "t1", name: "Contoh testimoni akad", event: "Contoh", active: true, text: "Di sini nanti tertulis pengalaman pengantin asli setelah Farida mengisinya." },
+    { id: "t2", name: "Contoh testimoni hijab", event: "Contoh", active: true, text: "Bagian ini masih contoh tampilan. Jangan jadikan patokan sebelum testimoni asli masuk." },
+    { id: "t3", name: "Contoh testimoni adat", event: "Contoh", active: true, text: "Testimoni asli dari pengantin Farida akan menggantikan tulisan contoh ini." },
   ],
   faqs: [
-    { id: "f1", active: true, q: "Berapa lama proses makeup pengantin?", a: "Umumnya 2–3 jam termasuk hairdo/hijab do dan pemasangan busana. Kami menyusun jadwal mundur dari jam acara agar Anda tidak terburu-buru." },
-    { id: "f2", active: true, q: "Apakah ada trial makeup?", a: "Ada. Trial membantu memastikan look sesuai wajah dan busana. Bila aktif, biaya trial dapat menjadi kredit yang mengurangi DP booking Anda." },
-    { id: "f3", active: true, q: "Bagaimana cara mengamankan tanggal?", a: "Gunakan fitur Amankan Tanggal 24 jam di website ini, atau langsung booking dan bayar DP. Tanggal terkonfirmasi setelah DP diterima owner." },
-    { id: "f4", active: true, q: "Apakah melayani makeup hijab dan adat?", a: "Ya, kami melayani hijab bridal dan berbagai adat, termasuk penataan aksesoris. Sampaikan kebutuhan Anda saat booking." },
-    { id: "f5", active: true, q: "Apakah bisa makeup untuk keluarga dan bridesmaid?", a: "Bisa. Tambahkan jumlah pendamping pada kalkulator estimasi atau form booking; tim kami menyesuaikan jadwalnya." },
+    { id: "f1", active: true, q: "Berapa lama proses makeup pengantin?", a: "Perkiraan awalnya 2–3 jam, termasuk hairdo/hijab do. Jam pastinya Farida konfirmasi setelah tahu jam acara dan busana Anda, supaya tidak terburu-buru." },
+    { id: "f2", active: true, q: "Apakah ada trial makeup?", a: "Ada. Saat trial, look dicoba dulu di wajah Anda. Bila kredit trial sedang aktif, biayanya mengurangi DP booking. Besarnya tampil di kalkulator." },
+    { id: "f3", active: true, q: "Bagaimana cara menahan tanggal?", a: "Ketuk Tahan Tanggal 24 Jam di website ini, atau langsung booking. Tanggal resmi terkunci setelah DP diterima dan dikonfirmasi Farida." },
+    { id: "f4", active: true, q: "Apakah melayani makeup hijab dan adat?", a: "Ya. Tulis jenis hijab atau adat dan aksesoris yang Anda pakai saat booking, supaya Farida bisa menyiapkan penataannya." },
+    { id: "f5", active: true, q: "Apakah bisa makeup untuk keluarga dan bridesmaid?", a: "Bisa. Isi jumlah pendamping yang ikut makeup di kalkulator atau form booking. Jadwalnya diatur dari jumlah itu." },
   ],
   availability: { blocked: [], booked: [], held: [] },
 };
 
 const LOOKS = [
-  { name: "Ivory Akad", img: px(9787664), desc: "Bersih, bercahaya, dan sakral — kulit sehat dengan sentuhan champagne lembut untuk momen ijab kabul." },
-  { name: "Hijab Champagne", img: px(30723895), desc: "Elegansi hijab bridal dengan draping rapi, glow halus, dan detail emas yang tidak berlebihan." },
-  { name: "Royal Resepsi", img: px(10194023), desc: "Glamour resepsi yang tahan lampu dan kamera: mata terdefinisi, bibir statement, finishing satin." },
-  { name: "Adat Heritage", img: px(36501671), desc: "Menghormati tradisi dengan detail aksesoris dan riasan yang selaras busana adat Anda." },
+  { name: "Ivory Akad", img: px(9787664), desc: "Untuk ijab kabul: riasan bersih, kulit terlihat sehat, warna lembut di mata dan bibir." },
+  { name: "Hijab Champagne", img: px(30723895), desc: "Hijab ditata rapi, riasan lembut, detail emas secukupnya. Cocok akad sampai resepsi." },
+  { name: "Royal Resepsi", img: px(10194023), desc: "Untuk resepsi: mata lebih tegas, bibir lebih berani, hasil akhir satin untuk foto." },
+  { name: "Adat Heritage", img: px(36501671), desc: "Riasan dan aksesoris diselaraskan dengan busana adat yang Anda kenakan." },
 ];
 
 let state = JSON.parse(JSON.stringify(DEFAULTS));
@@ -90,12 +90,14 @@ function waLink(contextText) {
       updateSummary();
     }
     document.getElementById("booking").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-    toast("Nomor WhatsApp owner belum diatur — pilihan Anda sudah dicatat di form booking, lengkapi lalu kirim ya.");
+    toast("Nomor WhatsApp Farida belum terisi. Pilihan Anda sudah masuk catatan booking. Lengkapi form itu, lalu kirim.");
   }
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-wa]");
   if (b) waLink(b.getAttribute("data-wa"));
+  const lw = e.target.closest("[data-look-wa]");
+  if (lw) { const l = LOOKS[Number(lw.getAttribute("data-look-wa"))]; if (l) waLink("Halo FARIDA BRIDAL, saya suka look \"" + l.name + "\" di website. Tanggal acara saya: . Paket dan harga finalnya bagaimana?"); }
 });
 /* Tombol Admin: delegasi dokumen sejak awal agar selalu hidup walau
    bagian lain script bermasalah; openAdmin ter-hoist sebagai function. */
@@ -132,39 +134,35 @@ function todayISO() {
 function renderSettings() {
   const s = state.settings;
   if (s.tagline) $("#heroTagline").textContent = s.tagline;
-  if (s.area) { $("#heroArea").textContent = "Private Bridal Atelier · " + s.area; $("#footerArea").textContent = "Melayani " + s.area; }
+  if (s.area) { $("#heroArea").textContent = "Makeup Pengantin · " + s.area; $("#footerArea").textContent = "Melayani " + s.area; }
   if (s.bridal_circle_text) $("#circleText").textContent = s.bridal_circle_text;
   const ig = $("#footerIg");
   if (s.instagram) {
     const handle = String(s.instagram).replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/$/, "");
     ig.href = "https://instagram.com/" + handle;
-    ig.textContent = "Instagram @" + handle;
+    ig.textContent = "Instagram @" + handle; ig.hidden = false; ig.style.display = "";
   } else { ig.style.display = "none"; }
   if (s.hero_img) { const h = $("#heroImg"); if (h && h.getAttribute("src") !== s.hero_img) h.src = s.hero_img; }
   if (s.hero_secondary_img) { const h2 = $("#heroSecondaryImg"); if (h2 && h2.getAttribute("src") !== s.hero_secondary_img) h2.src = s.hero_secondary_img; }
   const trialInfo = s.trial_active
-    ? "(kredit " + fmtRp(s.trial_credit) + " mengurangi DP)"
-    : "(kredit trial sedang tidak aktif)";
+    ? "(biaya trial mengurangi DP sebesar " + fmtRp(s.trial_credit) + ")"
+    : "(pengurang DP dari trial sedang tidak aktif)";
   $("#estTrialInfo").textContent = trialInfo;
   $("#bkTrialInfo").textContent = trialInfo;
 }
 
 function renderMarquee() {
   const words = ["Akad", "Resepsi", "Hijab Bridal", "Adat", "Prewedding", "Wisuda", "Trial Makeup", "Bridal Circle"];
-  const seq = words.map((w) => "<span>✦ " + w + "</span>").join("");
+  const seq = words.map((w) => "<span>" + w + "</span>").join("");
   $("#marqueeTrack").innerHTML = seq + seq;
 }
 
 function renderLooks() {
   $("#looksGrid").innerHTML = LOOKS.map((l, i) =>
-    '<article class="look-card reveal"><img src="' + l.img + '" alt="Signature look ' + esc(l.name) + '" loading="lazy">' +
+    '<article class="look-card reveal"><img src="' + l.img + '" alt="Signature look ' + esc(l.name) + '" loading="' + (i < 2 ? "eager" : "lazy") + '" decoding="async">' +
     '<div class="look-body"><h3>' + esc(l.name) + "</h3><p>" + esc(l.desc) + "</p>" +
-    '<button class="btn btn-gold btn-sm" type="button" data-look-wa="' + i + '">Saya Ingin Look Seperti Ini</button></div></article>'
+    '<button class="btn btn-gold btn-sm" type="button" data-look-wa="' + i + '">Tanya Look Ini di WhatsApp</button></div></article>'
   ).join("");
-  $$("[data-look-wa]").forEach((b) => b.addEventListener("click", () => {
-    const l = LOOKS[Number(b.getAttribute("data-look-wa"))];
-    waLink("Halo FARIDA BRIDAL, saya ingin look seperti \"" + l.name + "\" dari Signature Looks di website. Mohon info paket dan ketersediaan tanggalnya.");
-  }));
 }
 
 /* ---------- Portofolio ---------- */
@@ -177,10 +175,10 @@ function renderPortfolio() {
   $$("#portfolioFilters .filter-btn").forEach((b) => b.addEventListener("click", () => { pfFilter = b.dataset.cat; renderPortfolio(); }));
   const items = state.portfolio.filter((p) => p.active !== false && (pfFilter === "Semua" || p.category === pfFilter))
     .slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
-  $("#portfolioGrid").innerHTML = items.length ? items.map((p) =>
-    '<figure class="pf-item" tabindex="0" role="button" aria-label="Lihat foto ' + esc(p.title) + '" data-pf="' + esc(p.id) + '"><span class="pf-media"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + " — " + esc(p.category) + '" loading="lazy" decoding="async"></span>' +
+  $("#portfolioGrid").innerHTML = items.length ? items.map((p, idx) =>
+    '<figure class="pf-item" tabindex="0" role="button" aria-label="Lihat foto ' + esc(p.title) + '" data-pf="' + esc(p.id) + '"><span class="pf-media"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + " — " + esc(p.category) + '" loading="' + (idx < 4 ? "eager" : "lazy") + '" decoding="async"></span>' +
     "<figcaption><span>" + esc(p.title) + '</span><span class="pf-cat">' + esc(p.category) + "</span></figcaption></figure>").join("")
-    : '<p class="muted">Belum ada foto pada kategori ini.</p>';
+    : '<p class="muted">Belum ada foto di kategori ini. Coba kategori lain.</p>';
   $$(".pf-item img").forEach((img) => {
     const done = () => img.classList.add("loaded");
     if (img.complete && img.naturalWidth) done(); else img.addEventListener("load", done, { once: true });
@@ -218,7 +216,7 @@ $("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox"
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 $("#lightboxWa").addEventListener("click", () => {
   if (!lightboxItem) return;
-  waLink("Halo FARIDA BRIDAL, saya melihat portofolio \"" + lightboxItem.title + "\" (" + lightboxItem.category + ") dan ingin look seperti ini. Mohon info selanjutnya.");
+  waLink("Halo FARIDA BRIDAL, saya melihat \"" + lightboxItem.title + "\" (" + lightboxItem.category + ") di website. Tanggal acara saya: . Look seperti ini masuk paket apa?");
 });
 
 /* ---------- Paket, add-on, estimasi ---------- */
@@ -236,11 +234,11 @@ function renderPackages() {
   $("#packageNote").style.display = usingExample.packages ? "" : "none";
   $("#packagesGrid").innerHTML = activePackages().map((p) =>
     '<article class="pkg' + (p.featured ? " featured" : "") + ' reveal">' +
-    (p.featured ? '<span class="pkg-badge">Paling Dicari</span>' : "") +
+    (p.featured ? '<span class="pkg-badge">Pilihan Farida</span>' : "") +
     "<h3>" + esc(p.name) + '</h3><p class="' + (p.featured ? "muted-light" : "muted") + '">' + esc(p.desc || "") + "</p>" +
     '<p class="pkg-price">' + fmtRp(p.price) + "</p><ul>" +
     (Array.isArray(p.features) ? p.features : []).map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" +
-    '<button class="btn ' + (p.featured ? "btn-gold" : "btn-outline") + '" type="button" data-pkg-choose="' + esc(p.id) + '">Pilih Paket Ini</button>' +
+    '<button class="btn ' + (p.featured ? "btn-gold" : "btn-outline") + '" type="button" data-pkg-choose="' + esc(p.id) + '">Hitung Paket Ini</button>' +
     '<button class="btn btn-ghost" type="button" data-pkg-wa="' + esc(p.id) + '">Tanya via WhatsApp</button></article>'
   ).join("");
   $$("[data-pkg-choose]").forEach((b) => b.addEventListener("click", () => {
@@ -252,7 +250,7 @@ function renderPackages() {
   }));
   $$("[data-pkg-wa]").forEach((b) => b.addEventListener("click", () => {
     const p = pkgById(b.dataset.pkgWa);
-    waLink("Halo FARIDA BRIDAL, saya tertarik paket " + p.name + " (" + fmtRp(p.price) + "). Mohon info ketersediaan tanggal dan detailnya.");
+    waLink("Halo FARIDA BRIDAL, saya tanya paket " + p.name + " yang tampil " + fmtRp(p.price) + " di website. Itu harga final atau masih contoh? Tanggal acara saya: .");
   }));
 }
 function pkgById(id) { return activePackages().find((p) => String(p.id) === String(id)) || activePackages()[0] || { name: "-", price: 0 }; }
@@ -261,7 +259,7 @@ function addonCheckboxes(containerId, prefix) {
   $(containerId).innerHTML = activeAddons().length ? activeAddons().map((a) =>
     '<label class="addon-item"><span><input type="checkbox" class="' + prefix + '-addon" value="' + esc(a.id) + '"> ' + esc(a.name) +
     "</span><strong>" + fmtRp(a.price) + "</strong></label>").join("")
-    : '<p class="muted">Belum ada add-on.</p>';
+    : '<p class="muted">Belum ada tambahan yang bisa dipilih.</p>';
 }
 function selectedAddons(prefix) {
   return $$("." + prefix + "-addon:checked").map((c) => activeAddons().find((a) => String(a.id) === c.value)).filter(Boolean);
@@ -301,11 +299,11 @@ function updateEstimate() {
   const trial = $("#estTrial").checked;
   const r = calcEstimate(pkg, companions, addons, trial);
   $("#estResult").innerHTML =
-    "<div>Paket <strong>" + esc(pkg.name) + "</strong> · Pendamping " + companions + " orang · Add-on " + addons.length + "</div>" +
-    '<div class="big">Estimasi ' + fmtRp(r.estimate) + "</div>" +
-    "<div>DP " + r.dpPercent + "%" + (r.credit ? " dikurangi kredit trial " + fmtRp(r.credit) : "") +
+    "<div>Paket <strong>" + esc(pkg.name) + "</strong> · Pendamping makeup " + companions + " orang · Tambahan " + addons.length + "</div>" +
+    '<div class="big">Perkiraan total ' + fmtRp(r.estimate) + "</div>" +
+    "<div>DP " + r.dpPercent + "%" + (r.credit ? ", dikurangi biaya trial " + fmtRp(r.credit) : "") +
     ": <strong>" + fmtRp(r.dpDue) + "</strong></div>" +
-    '<div class="muted">Estimasi awal; konfirmasi final dari owner setelah konsultasi.</div>';
+    '<div class="muted">Ini perkiraan dari harga yang tampil. Harga final dan tanggal dikonfirmasi Farida lewat WhatsApp.</div>';
   return Object.assign({ pkg, companions, addons, trial }, r);
 }
 ["estPackage", "estCompanions", "estTrial"].forEach((id) =>
@@ -322,9 +320,9 @@ $("#estToBooking").addEventListener("click", () => {
 });
 $("#estWa").addEventListener("click", () => {
   const r = updateEstimate();
-  waLink("Halo FARIDA BRIDAL, estimasi saya dari website: paket " + r.pkg.name + ", pendamping " + r.companions +
-    " orang, add-on " + (r.addons.map((a) => a.name).join(", ") || "-") + (r.trial ? ", dengan trial" : "") +
-    ". Estimasi " + fmtRp(r.estimate) + ", DP " + fmtRp(r.dpDue) + ". Mohon konfirmasi ketersediaan tanggal.");
+  waLink("Halo FARIDA BRIDAL, hitungan saya dari website: paket " + r.pkg.name + ", pendamping makeup " + r.companions +
+    " orang, tambahan " + (r.addons.map((a) => a.name).join(", ") || "-") + (r.trial ? ", dengan trial" : "") +
+    ". Perkiraan total " + fmtRp(r.estimate) + ", DP " + fmtRp(r.dpDue) + ". Tanggal acara saya: . Mohon konfirmasi harga final dan tanggalnya.");
 });
 
 /* ---------- Kalender ---------- */
@@ -349,7 +347,7 @@ function renderCalendars() {
       const st = dateStatus(iso);
       const past = iso < todayISO();
       const cls = "cal-day" + (past ? " past" : st === "full" ? " full" : st === "held" ? " held" : "") + (iso === todayISO() ? " today" : "");
-      const label = st === "full" ? "Penuh" : st === "held" ? "Terbatas, sedang ditahan" : "Tersedia";
+      const label = st === "full" ? "Penuh" : st === "held" ? "Sedang ditahan orang lain" : "Tersedia";
       cells += '<button type="button" class="' + cls + '" data-date="' + iso + '"' + (past || st === "full" ? " disabled" : "") +
         ' aria-label="' + fmtDateID(iso) + " — " + label + '">' + d + "</button>";
     }
@@ -365,11 +363,11 @@ function renderCalendars() {
   if (cn) cn.addEventListener("click", () => { calOffset = Math.min(10, calOffset + 2); renderCalendars(); });
   $$(".cal-day[data-date]").forEach((b) => b.addEventListener("click", () => {
     const iso = b.dataset.date;
-    if (dateStatus(iso) === "held") toast("Tanggal ini sedang ditahan pelanggan lain selama 24 jam. Anda tetap bisa booking, owner akan mengonfirmasi urutannya.");
+    if (dateStatus(iso) === "held") toast("Tanggal ini sedang ditahan orang lain. Anda tetap bisa isi form, Farida yang mengonfirmasi urutannya.");
     $("#holdForm").elements.date.value = iso;
     $("#bookingForm").elements.date.value = iso;
     updateSummary();
-    toast("Tanggal " + fmtDateID(iso) + " dipilih — amankan 24 jam atau lanjut booking di bawah.");
+    toast("Tanggal " + fmtDateID(iso) + " dipilih. Tahan 24 jam di bawah, atau langsung booking.");
     document.getElementById("hold").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   }));
 }
@@ -380,9 +378,9 @@ function startCountdown(el, expiresAt) {
   clearInterval(holdCountdownTimer);
   const tick = () => {
     const ms = new Date(expiresAt) - new Date();
-    if (ms <= 0) { el.textContent = "Masa penahanan berakhir. Silakan amankan ulang atau hubungi owner."; clearInterval(holdCountdownTimer); return; }
+    if (ms <= 0) { el.textContent = "Waktu tahan tanggal habis. Tahan lagi dari form, atau tanya Farida lewat WhatsApp."; clearInterval(holdCountdownTimer); return; }
     const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
-    el.textContent = "Sisa waktu penahanan: " + h + " jam " + m + " menit " + s + " detik";
+    el.textContent = "Sisa waktu tahan tanggal: " + h + " jam " + m + " menit " + s + " detik";
   };
   tick();
   holdCountdownTimer = setInterval(tick, 1000);
@@ -392,31 +390,31 @@ $("#holdForm").addEventListener("submit", async (e) => {
   const f = e.target, btn = f.querySelector("[type=submit]");
   const body = { name: f.elements.name.value.trim(), whatsapp: f.elements.whatsapp.value.trim(),
     date: f.elements.date.value, package_name: f.elements.package_name.value };
-  if (!body.name) return toast("Mohon isi nama lengkap Anda.");
-  if (!validWa(body.whatsapp)) return toast("Nomor WhatsApp belum valid. Contoh: 081234567890.");
-  if (!body.date || body.date < todayISO()) return toast("Mohon pilih tanggal acara yang akan datang.");
-  if (dateStatus(body.date) === "full") return toast("Tanggal tersebut sudah penuh. Silakan pilih tanggal lain.");
-  btn.disabled = true; btn.textContent = "Mengamankan…";
+  if (!body.name) return toast("Isi nama lengkap dulu.");
+  if (!validWa(body.whatsapp)) return toast("Nomor WhatsApp belum benar. Contoh: 081234567890.");
+  if (!body.date || body.date < todayISO()) return toast("Pilih tanggal acara yang belum lewat.");
+  if (dateStatus(body.date) === "full") return toast("Tanggal itu sudah penuh. Pilih tanggal lain di kalender.");
+  btn.disabled = true; btn.textContent = "Menahan tanggal…";
   try {
     const { data } = await post("/api/hold", body);
-    if (!data.ok) throw new Error(data.error || "Gagal mengamankan tanggal.");
+    if (!data.ok) throw new Error(data.error || "Tanggal belum berhasil ditahan. Coba lagi.");
     $("#holdResult").innerHTML = '<div class="result-box"><div>Tanggal <strong>' + fmtDateID(body.date) +
-      '</strong> (' + esc(body.package_name) + ') berhasil ditahan untuk Anda.</div>' +
+      '</strong> (' + esc(body.package_name) + ') sudah ditahan untuk Anda.</div>' +
       '<div class="code">' + esc(data.code) + '</div><div class="countdown" id="holdCountdown"></div>' +
-      '<p>Simpan kode ini. Selesaikan booking sebelum waktu habis agar tanggal menjadi milik Anda.</p>' +
+      '<p>Simpan kode ini. Lanjut booking dan bayar DP sebelum waktu habis. Tanggal resmi terkunci setelah Farida mengonfirmasi DP.</p>' +
       '<div class="row-gap"><a class="btn btn-gold btn-sm" href="#booking">Lanjut Booking</a>' +
-      '<button class="btn btn-outline btn-sm" type="button" id="holdWa">Kirim ke WhatsApp Owner</button></div></div>';
+      '<button class="btn btn-outline btn-sm" type="button" id="holdWa">Kirim Kode ke WhatsApp Farida</button></div></div>';
     if (data.expires_at) startCountdown($("#holdCountdown"), data.expires_at);
     $("#holdWa").addEventListener("click", () => waLink(
-      "Halo FARIDA BRIDAL, saya " + body.name + " baru mengamankan tanggal " + fmtDateID(body.date) +
-      " untuk paket " + body.package_name + ". Kode penahanan: " + data.code + ". Mohon panduan selanjutnya."));
+      "Halo FARIDA BRIDAL, saya " + body.name + " baru menahan tanggal " + fmtDateID(body.date) +
+      " untuk paket " + body.package_name + ". Kode tahan: " + data.code + ". Langkah berikutnya apa?"));
     $("#bookingForm").elements.name.value = body.name;
     $("#bookingForm").elements.whatsapp.value = body.whatsapp;
     $("#bookingForm").elements.date.value = body.date;
     refreshSite(false);
   } catch (err) {
-    toast(err.message || "Terjadi kendala. Silakan coba lagi.");
-  } finally { btn.disabled = false; btn.textContent = "Amankan Tanggal Saya"; }
+    toast(err.message || "Belum berhasil. Coba lagi sebentar lagi.");
+  } finally { btn.disabled = false; btn.textContent = "Tahan Tanggal Saya 24 Jam"; }
 });
 
 /* ---------- Booking stepper ---------- */
@@ -447,22 +445,22 @@ function updateSummary() {
     "<tr><td>Acara</td><td>" + esc(f.elements.look.value) + "</td></tr>" +
     "<tr><td>Tanggal</td><td>" + fmtDateID(f.elements.date.value) + "</td></tr>" +
     "<tr><td>Paket</td><td>" + esc(d.pkg.name) + " — " + fmtRp(d.pkg.price) + "</td></tr>" +
-    "<tr><td>Pendamping</td><td>" + d.companions + " orang — " + fmtRp(Math.max(0, d.companions - Number(d.pkg.included_companions || 0)) * companionPrice()) + "</td></tr>" +
-    "<tr><td>Add-on</td><td>" + (d.addons.map((a) => esc(a.name)).join(", ") || "-") + "</td></tr>" +
-    "<tr><td>Trial makeup</td><td>" + (d.trial ? "Ya" + (d.credit ? " (kredit " + fmtRp(d.credit) + ")" : "") : "Tidak") + "</td></tr>" +
+    "<tr><td>Pendamping makeup</td><td>" + d.companions + " orang — " + fmtRp(Math.max(0, d.companions - Number(d.pkg.included_companions || 0)) * companionPrice()) + "</td></tr>" +
+    "<tr><td>Tambahan</td><td>" + (d.addons.map((a) => esc(a.name)).join(", ") || "-") + "</td></tr>" +
+    "<tr><td>Trial makeup</td><td>" + (d.trial ? "Ya" + (d.credit ? " (DP berkurang " + fmtRp(d.credit) + ")" : "") : "Tidak") + "</td></tr>" +
     (f.elements.referral_code.value.trim() ? "<tr><td>Kode referral</td><td>" + esc(f.elements.referral_code.value.trim()) + "</td></tr>" : "") +
-    "<tr><td><strong>Estimasi total</strong></td><td><strong>" + fmtRp(d.estimate) + "</strong></td></tr>" +
-    "<tr><td><strong>DP yang perlu dibayar</strong></td><td><strong>" + fmtRp(d.dpDue) + "</strong></td></tr></table>";
+    "<tr><td><strong>Perkiraan total</strong></td><td><strong>" + fmtRp(d.estimate) + "</strong></td></tr>" +
+    "<tr><td><strong>DP yang dibayar dulu</strong></td><td><strong>" + fmtRp(d.dpDue) + "</strong></td></tr></table>";
 }
 function validateStep(n) {
   const f = $("#bookingForm");
   if (n === 1) {
-    if (!f.elements.date.value || f.elements.date.value < todayISO()) { toast("Mohon pilih tanggal acara yang akan datang."); return false; }
-    if (dateStatus(f.elements.date.value) === "full") { toast("Tanggal tersebut sudah penuh. Silakan pilih tanggal lain di kalender."); return false; }
+    if (!f.elements.date.value || f.elements.date.value < todayISO()) { toast("Pilih tanggal acara yang belum lewat."); return false; }
+    if (dateStatus(f.elements.date.value) === "full") { toast("Tanggal itu sudah penuh. Pilih tanggal lain di kalender."); return false; }
   }
   if (n === 3) {
-    if (!f.elements.name.value.trim()) { toast("Mohon isi nama lengkap Anda."); return false; }
-    if (!validWa(f.elements.whatsapp.value)) { toast("Nomor WhatsApp belum valid. Contoh: 081234567890."); return false; }
+    if (!f.elements.name.value.trim()) { toast("Isi nama lengkap dulu."); return false; }
+    if (!validWa(f.elements.whatsapp.value)) { toast("Nomor WhatsApp belum benar. Contoh: 081234567890."); return false; }
   }
   return true;
 }
@@ -486,28 +484,28 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "Mengirim…";
   try {
     const { data } = await post("/api/booking", body);
-    if (!data.ok) throw new Error(data.error || "Booking gagal terkirim.");
+    if (!data.ok) throw new Error(data.error || "Booking belum terkirim. Coba lagi.");
     const estimate = data.estimate != null ? data.estimate : d.estimate;
     const dpDue = data.dp_due != null ? data.dp_due : d.dpDue;
-    $("#bookingResult").innerHTML = '<div class="result-box"><div>Booking Anda diterima, ' + esc(body.name) + ".</div>" +
+    $("#bookingResult").innerHTML = '<div class="result-box"><div>Booking masuk, ' + esc(body.name) + ".</div>" +
       '<div class="code">' + esc(data.code) + "</div>" +
       "<div>" + esc(body.look) + " · " + fmtDateID(body.date) + " · Paket " + esc(body.package_name) + "</div>" +
-      "<div>Estimasi " + fmtRp(estimate) + " · DP " + fmtRp(dpDue) +
-      (data.trial_credit ? " (termasuk kredit trial " + fmtRp(data.trial_credit) + ")" : "") + "</div>" +
-      "<p>Kirim ringkasan ke owner agar tanggal segera dikonfirmasi. Booking tanpa DP akan lepas otomatis setelah 3 hari.</p>" +
-      '<button class="btn btn-gold" type="button" id="bkWaBtn">Kirim Ringkasan ke WhatsApp Owner</button></div>';
+      "<div>Perkiraan total " + fmtRp(estimate) + " · DP " + fmtRp(dpDue) +
+      (data.trial_credit ? " (sudah dikurangi biaya trial " + fmtRp(data.trial_credit) + ")" : "") + "</div>" +
+      "<p>Satu langkah lagi: kirim ringkasan ini ke WhatsApp Farida dan tanya cara bayar DP. Booking tanpa DP lepas otomatis setelah 3 hari.</p>" +
+      '<button class="btn btn-gold" type="button" id="bkWaBtn">Kirim Ringkasan ke WhatsApp Farida</button></div>';
     $("#bkWaBtn").addEventListener("click", () => waLink(
       "Halo FARIDA BRIDAL, saya " + body.name + " baru booking dari website.\nKode: " + data.code +
       "\nAcara: " + body.look + "\nTanggal: " + fmtDateID(body.date) + "\nPaket: " + body.package_name +
-      "\nPendamping: " + body.companions + " orang\nAdd-on: " + (d.addons.map((a) => a.name).join(", ") || "-") +
+      "\nPendamping makeup: " + body.companions + " orang\nTambahan: " + (d.addons.map((a) => a.name).join(", ") || "-") +
       "\nTrial: " + (body.trial ? "Ya" : "Tidak") +
       (body.referral_code ? "\nKode referral: " + body.referral_code : "") +
-      "\nEstimasi: " + fmtRp(estimate) + "\nDP: " + fmtRp(dpDue) +
-      (body.notes ? "\nCatatan: " + body.notes : "") + "\nMohon konfirmasi ketersediaan dan cara pembayaran DP."));
-    toast("Booking terkirim. Kode Anda: " + data.code);
+      "\nPerkiraan total: " + fmtRp(estimate) + "\nDP: " + fmtRp(dpDue) +
+      (body.notes ? "\nCatatan: " + body.notes : "") + "\nMohon konfirmasi tanggal, harga final, dan cara bayar DP."));
+    toast("Booking masuk. Kode Anda: " + data.code + ". Kirim ringkasannya ke WhatsApp Farida.");
     refreshSite(false);
   } catch (err) {
-    toast(err.message || "Terjadi kendala. Silakan coba lagi.");
+    toast(err.message || "Belum berhasil. Coba lagi sebentar lagi.");
   } finally { btn.disabled = false; btn.textContent = "Kirim Booking"; }
 });
 
@@ -516,17 +514,17 @@ $("#statusForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector("[type=submit]");
   const code = f.elements.code.value.trim(), wa = f.elements.whatsapp.value.trim();
-  if (!code) return toast("Mohon isi kode booking / penahanan.");
-  if (!validWa(wa)) return toast("Nomor WhatsApp belum valid.");
+  if (!code) return toast("Isi kode booking atau kode tahan dulu.");
+  if (!validWa(wa)) return toast("Nomor WhatsApp belum benar. Pakai nomor yang sama dengan saat booking.");
   btn.disabled = true;
   try {
-    const { data } = await api("/api/status?code=" + encodeURIComponent(code) + "&whatsapp=" + encodeURIComponent(wa));
-    if (!data.ok) throw new Error(data.error || "Kode tidak ditemukan. Periksa kembali kode dan nomor WhatsApp Anda.");
+    const { data } = await post("/api/status", { code, whatsapp: wa });
+    if (!data.ok) throw new Error(data.error || "Kode tidak ketemu. Cek lagi kodenya dan nomor WhatsApp yang dipakai saat booking.");
     $("#statusResult").innerHTML = '<div class="result-box"><div class="code">' + esc(code) + "</div>" +
-      "<div>Jenis: " + (data.type === "hold" ? "Penahanan tanggal" : "Booking") + "</div>" +
+      "<div>Jenis: " + (data.type === "hold" ? "Tahan tanggal" : "Booking") + "</div>" +
       "<div>Status: <strong>" + esc(data.status || "-") + "</strong></div>" +
       "<div>Tanggal: " + fmtDateID(data.date) + " · Paket: " + esc(data.package_name || "-") + "</div>" +
-      (data.estimate != null ? "<div>Estimasi " + fmtRp(data.estimate) + " · DP " + fmtRp(data.dp_due) + "</div>" : "") +
+      (data.estimate != null ? "<div>Perkiraan total " + fmtRp(data.estimate) + " · DP " + fmtRp(data.dp_due) + "</div>" : "") +
       (data.expires_at ? '<div class="countdown" id="statusCountdown"></div>' : "") + "</div>";
     if (data.expires_at) startCountdown($("#statusCountdown"), data.expires_at);
   } catch (err) { toast(err.message); }
@@ -535,31 +533,31 @@ $("#statusForm").addEventListener("submit", async (e) => {
 
 /* ---------- Kuis ---------- */
 const QUIZ = [
-  { q: "Acara apa yang sedang Anda siapkan?", key: "event", options: [
-    { label: "Akad nikah", sub: "Sakral & intim", img: px(9787664), score: { akad: 2 } },
-    { label: "Resepsi", sub: "Perayaan besar", img: px(10194023), score: { resepsi: 2 } },
-    { label: "Adat", sub: "Tradisi keluarga", img: px(3285177), score: { adat: 2 } },
-    { label: "Prewedding / wisuda", sub: "Sesi foto & momen", img: px(8857147), score: { soft: 2 } } ] },
-  { q: "Gaya hijab atau rambut Anda?", key: "hijab", options: [
-    { label: "Hijab bridal", sub: "Draping rapi & elegan", img: px(30723898), score: { hijab: 3 } },
-    { label: "Non-hijab", sub: "Hairdo sanggul / waves", img: px(10074791), score: { resepsi: 1, akad: 1 } } ] },
-  { q: "Karakter makeup impian Anda?", key: "style", options: [
-    { label: "Natural bercahaya", sub: "Seperti kulit sehat", img: px(10258452), score: { akad: 2, soft: 1 } },
-    { label: "Soft glam", sub: "Lembut tapi terdefinisi", img: px(30723895), score: { hijab: 1, resepsi: 1 } },
-    { label: "Glamour statement", sub: "Berani & memukau kamera", img: px(36501671), score: { resepsi: 2, adat: 1 } },
-    { label: "Klasik adat", sub: "Detail tradisi kuat", img: px(33998901), score: { adat: 2 } } ] },
-  { q: "Busana yang akan Anda kenakan?", key: "dress", options: [
-    { label: "Putih / ivory", sub: "Klasik atelier", img: px(12898461), score: { akad: 1, hijab: 1 } },
-    { label: "Champagne / gold", sub: "Mewah hangat", img: px(31888305), score: { resepsi: 1, hijab: 1 } },
-    { label: "Busana adat", sub: "Warna & aksesoris tradisi", img: px(3285177), score: { adat: 2 } },
-    { label: "Warna pastel", sub: "Lembut & romantis", img: px(13795806), score: { soft: 2 } } ] },
+  { q: "Acara apa yang Anda siapkan?", key: "event", options: [
+    { label: "Akad nikah", sub: "Tenang dan dekat", img: px(9787664), score: { akad: 2 } },
+    { label: "Resepsi", sub: "Tamu lebih banyak", img: px(10194023), score: { resepsi: 2 } },
+    { label: "Adat", sub: "Busana adat keluarga", img: px(3285177), score: { adat: 2 } },
+    { label: "Prewedding / wisuda", sub: "Untuk sesi foto", img: px(8857147), score: { soft: 2 } } ] },
+  { q: "Anda memakai hijab?", key: "hijab", options: [
+    { label: "Hijab bridal", sub: "Hijab ditata rapi", img: px(30723898), score: { hijab: 3 } },
+    { label: "Non-hijab", sub: "Sanggul atau rambut bergelombang", img: px(10074791), score: { resepsi: 1, akad: 1 } } ] },
+  { q: "Makeup seperti apa yang Anda mau?", key: "style", options: [
+    { label: "Natural bercahaya", sub: "Tipis, kulit terlihat sehat", img: px(10258452), score: { akad: 2, soft: 1 } },
+    { label: "Lembut tapi tegas", sub: "Mata dan bibir tetap terlihat", img: px(30723895), score: { hijab: 1, resepsi: 1 } },
+    { label: "Tegas untuk foto", sub: "Mata dan bibir lebih berani", img: px(36501671), score: { resepsi: 2, adat: 1 } },
+    { label: "Klasik adat", sub: "Mengikuti busana adat", img: px(33998901), score: { adat: 2 } } ] },
+  { q: "Busana Anda warna apa?", key: "dress", options: [
+    { label: "Putih / ivory", sub: "Warna pengantin klasik", img: px(12898461), score: { akad: 1, hijab: 1 } },
+    { label: "Champagne / emas", sub: "Warna hangat", img: px(31888305), score: { resepsi: 1, hijab: 1 } },
+    { label: "Busana adat", sub: "Dengan aksesoris adat", img: px(3285177), score: { adat: 2 } },
+    { label: "Warna pastel", sub: "Warna muda", img: px(13795806), score: { soft: 2 } } ] },
 ];
 const QUIZ_RESULTS = {
-  akad: { look: "Ivory Akad", img: px(9787664), pkg: "Essential", desc: "Look bersih bercahaya untuk momen sakral, dengan finishing yang indah di foto jarak dekat." },
-  hijab: { look: "Hijab Champagne", img: px(30723895), pkg: "Signature", desc: "Draping hijab rapi, glow champagne, dan ketahanan seharian untuk akad hingga resepsi." },
-  resepsi: { look: "Royal Resepsi", img: px(10194023), pkg: "Signature", desc: "Soft-glam menuju glamour yang memukau di bawah lampu resepsi dan kamera tamu." },
-  adat: { look: "Adat Heritage", img: px(36501671), pkg: "Royal", desc: "Detail tradisi dan aksesoris ditata selaras busana adat, dengan tim pendamping khusus." },
-  soft: { look: "Soft Atelier", img: px(8857147), pkg: "Essential", desc: "Riasan lembut dan segar untuk prewedding atau wisuda, tetap elegan di setiap sudut foto." },
+  akad: { look: "Ivory Akad", img: px(9787664), pkg: "Essential", desc: "Riasan bersih dan lembut untuk akad, enak dilihat dari dekat dan di foto." },
+  hijab: { look: "Hijab Champagne", img: px(30723895), pkg: "Signature", desc: "Hijab ditata rapi dengan riasan warna champagne lembut, untuk akad sampai resepsi." },
+  resepsi: { look: "Royal Resepsi", img: px(10194023), pkg: "Signature", desc: "Riasan lebih tegas supaya wajah tetap jelas di lampu resepsi dan foto tamu." },
+  adat: { look: "Adat Heritage", img: px(36501671), pkg: "Royal", desc: "Riasan dan aksesoris diselaraskan dengan busana adat Anda." },
+  soft: { look: "Soft Atelier", img: px(8857147), pkg: "Essential", desc: "Riasan lembut untuk prewedding atau wisuda, enak di foto dari dekat." },
 };
 let quizStep = 0, quizAnswers = [], quizScores = {};
 function renderQuiz() {
@@ -592,19 +590,19 @@ function quizWinner() {
 function renderQuizResult() {
   const r = QUIZ_RESULTS[quizWinner()];
   const pkg = activePackages().find((p) => p.name.toLowerCase() === r.pkg.toLowerCase()) || activePackages()[0];
-  const summary = "Kuis Signature Look: " + quizAnswers.join(" · ") + " → Rekomendasi " + r.look + " + paket " + (pkg ? pkg.name : r.pkg);
+  const summary = "Hasil Kuis Look: " + quizAnswers.join(" · ") + " → Look yang disarankan: " + r.look + ", paket " + (pkg ? pkg.name : r.pkg);
   $("#quizBox").innerHTML = '<div class="quiz-result"><div class="quiz-progress"><i style="width:100%"></i></div>' +
-    '<p class="eyebrow light">Signature Look Anda</p><h3>' + esc(r.look) + "</h3>" +
+    '<p class="eyebrow light">Hasil kuis Anda</p><h3>' + esc(r.look) + "</h3>" +
     '<img src="' + r.img + '" alt="Rekomendasi look ' + esc(r.look) + '">' +
     "<p>" + esc(r.desc) + "</p><p>Paket yang disarankan: <strong>" + esc(pkg ? pkg.name : r.pkg) + "</strong>" +
     (pkg ? " — " + fmtRp(pkg.price) : "") + "</p>" +
-    '<form id="quizLeadForm" class="form-grid"><label>Nama (opsional)<input name="name" autocomplete="name" placeholder="Nama Anda"></label>' +
-    '<label>WhatsApp (opsional)<input name="whatsapp" inputmode="tel" placeholder="08xxxxxxxxxx"></label>' +
-    '<label class="full">Kode referral Bridal Circle (bila ada)<input name="referral_code" placeholder="Contoh: FARIDA-XXXX"></label></form>' +
+    '<form id="quizLeadForm" class="form-grid"><label>Nama Anda (boleh kosong)<input name="name" autocomplete="name" placeholder="Nama Anda"></label>' +
+    '<label>WhatsApp Anda (boleh kosong)<input name="whatsapp" inputmode="tel" placeholder="08xxxxxxxxxx"></label>' +
+    '<label class="full">Kode referral dari sahabat (bila ada)<input name="referral_code" placeholder="Contoh: FARIDA-XXXX"></label></form>' +
     '<div class="row-gap" style="margin-top:16px">' +
-    '<button class="btn btn-gold" type="button" id="quizWa">Kirim Hasil ke WhatsApp Owner</button>' +
-    '<button class="btn btn-outline" type="button" id="quizBook" style="color:#fbf3e6">Booking Look Ini</button>' +
-    '<button class="btn btn-outline" type="button" id="quizShare" style="color:#fbf3e6">Bagikan / Salin Hasil</button>' +
+    '<button class="btn btn-gold" type="button" id="quizWa">Kirim Hasil ke WhatsApp Farida</button>' +
+    '<button class="btn btn-outline" type="button" id="quizBook" style="color:#fbf3e6">Booking dengan Look Ini</button>' +
+    '<button class="btn btn-outline" type="button" id="quizShare" style="color:#fbf3e6">Bagikan Hasil</button>' +
     '<button class="btn btn-ghost" type="button" id="quizAgain">Ulangi Kuis</button></div></div>';
   const leadBody = () => {
     const f = $("#quizLeadForm");
@@ -613,15 +611,15 @@ function renderQuizResult() {
   };
   const saveLead = async () => {
     const b = leadBody();
-    if (b.whatsapp && !validWa(b.whatsapp)) { toast("Nomor WhatsApp belum valid."); return null; }
+    if (b.whatsapp && !validWa(b.whatsapp)) { toast("Nomor WhatsApp belum benar. Contoh: 081234567890."); return null; }
     if (b.name && b.whatsapp) { try { await post("/api/lead", b); } catch (_) { /* tetap lanjut */ } }
     return b;
   };
   $("#quizWa").addEventListener("click", async () => {
     const b = await saveLead(); if (!b) return;
-    waLink("Halo FARIDA BRIDAL, hasil Kuis Signature Look saya: " + r.look + " dengan paket " + (pkg ? pkg.name : r.pkg) +
+    waLink("Halo FARIDA BRIDAL, hasil Kuis Look saya: " + r.look + " dengan paket " + (pkg ? pkg.name : r.pkg) +
       ".\nJawaban saya: " + quizAnswers.join(", ") + (b.name ? "\nNama: " + b.name : "") +
-      (b.referral_code ? "\nKode referral: " + b.referral_code : "") + "\nMohon info ketersediaan tanggal.");
+      (b.referral_code ? "\nKode referral: " + b.referral_code : "") + "\nTanggal acara saya: . Mohon info tanggal dan harga final.");
   });
   $("#quizBook").addEventListener("click", async () => {
     const b = await saveLead(); if (!b) return;
@@ -634,10 +632,10 @@ function renderQuizResult() {
     document.getElementById("booking").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   });
   $("#quizShare").addEventListener("click", async () => {
-    const text = "Hasil Kuis Signature Look FARIDA BRIDAL saya: " + r.look + " + paket " + (pkg ? pkg.name : r.pkg) + ". " + r.desc + " Coba kuisnya di " + location.origin + "/#kuis";
+    const text = "Hasil Kuis Look FARIDA BRIDAL saya: " + r.look + " + paket " + (pkg ? pkg.name : r.pkg) + ". " + r.desc + " Coba kuisnya di " + location.origin + "/#kuis";
     try {
       if (navigator.share) await navigator.share({ title: "FARIDA BRIDAL", text, url: location.origin + "/#kuis" });
-      else { await navigator.clipboard.writeText(text); toast("Hasil kuis tersalin. Tempel di mana pun untuk membagikannya."); }
+      else { await navigator.clipboard.writeText(text); toast("Hasil kuis tersalin. Tempel di chat untuk membagikannya."); }
     } catch (_) { /* pengguna membatalkan */ }
   });
   $("#quizAgain").addEventListener("click", () => { quizStep = 0; quizAnswers = []; quizScores = {}; renderQuiz(); });
@@ -647,7 +645,7 @@ function renderQuizResult() {
 function renderTestimonials() {
   $("#testimonialNote").style.display = usingExample.testimonials ? "" : "none";
   $("#testimonialsGrid").innerHTML = state.testimonials.filter((t) => t.active !== false).map((t) =>
-    '<article class="testi reveal"><div class="stars" aria-label="Bintang lima">★★★★★</div><p>“' + esc(t.text) + '”</p>' +
+    '<article class="testi reveal"><div class="stars" aria-label="Testimoni contoh">CONTOH</div><p>“' + esc(t.text) + '”</p>' +
     "<footer><strong>" + esc(t.name) + "</strong>" + (t.event ? " · " + esc(t.event) : "") + "</footer></article>").join("");
 }
 function renderFaqs() {
@@ -753,7 +751,7 @@ async function refreshSite(rerenderAll) {
 let adminCsrf = "", adminData = null, adminTab = "dashboard";
 const BOOKING_STATUSES = ["Baru", "Konsultasi", "DP", "Trial", "Lunas", "Selesai", "Batal"];
 const LEAD_STATUSES = ["Baru", "Dihubungi", "Trial", "DP", "Lunas", "Selesai", "Batal"];
-const ADMIN_TABS = [["dashboard", "Dashboard"], ["lead", "Lead"], ["booking", "Booking"], ["hold", "Hold"],
+const ADMIN_TABS = [["dashboard", "Ringkasan"], ["lead", "Calon Klien"], ["booking", "Booking"], ["hold", "Tahan Tanggal"],
   ["kalender", "Kalender"], ["konten", "Konten"], ["pengaturan", "Pengaturan"]];
 
 $("#adminBack").addEventListener("click", () => { $("#adminPanel").classList.add("hidden"); document.body.style.overflow = ""; });
@@ -762,7 +760,7 @@ $("#adminLogout").addEventListener("click", async () => {
   adminCsrf = ""; adminData = null;
   $("#adminApp").classList.add("hidden");
   renderAdminAuth(false);
-  toast("Anda telah keluar dari panel admin.");
+  toast("Sudah keluar dari panel admin.");
 });
 
 async function openAdmin() {
@@ -771,7 +769,7 @@ async function openAdmin() {
   $("#adminPanel").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   $("#adminPanel").scrollTop = 0;
-  $("#adminAuth").innerHTML = '<div class="admin-auth"><p class="muted">Memeriksa sesi…</p></div>';
+  $("#adminAuth").innerHTML = '<div class="admin-auth"><p class="muted">Memeriksa login…</p></div>';
   try {
     const { data } = await api("/api/admin/me");
     if (data && data.authenticated) {
@@ -781,7 +779,7 @@ async function openAdmin() {
       renderAdminAuth(!!(data && data.needs_setup));
     }
   } catch (_) {
-    $("#adminAuth").innerHTML = '<div class="admin-auth"><h3>Panel Admin</h3><p class="muted">Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.</p>' +
+    $("#adminAuth").innerHTML = '<div class="admin-auth"><h3>Panel Admin</h3><p class="muted">Server tidak terhubung. Cek internet, lalu coba lagi.</p>' +
       '<button class="btn btn-outline" type="button" onclick="document.getElementById(\'adminPanel\').classList.add(\'hidden\');document.body.style.overflow=\'\'">Kembali</button></div>';
   }
 }
@@ -790,10 +788,10 @@ function renderAdminAuth(needsSetup) {
   $("#adminAuth").innerHTML = '<div class="admin-auth"><div class="seal seal-lg"><span>FB</span></div>' +
     '<p class="script" style="font-size:2.6rem">Farida</p><h3>' + (needsSetup ? "Buat Password Admin" : "Masuk Panel Admin") + "</h3>" +
     "<p class=\"muted\">" + (needsSetup
-      ? "Ini pengaturan pertama. Buat password yang kuat dan simpan di tempat aman."
-      : "Masukkan password admin untuk mengelola FARIDA BRIDAL.") + "</p>" +
+      ? "Ini login pertama. Buat password minimal 10 karakter dan simpan di tempat aman. Password ini tidak tampil lagi."
+      : "Masukkan password admin FARIDA BRIDAL.") + "</p>" +
     '<form id="adminAuthForm"><label>Password<input type="password" name="password" required autocomplete="' +
-    (needsSetup ? "new-password" : "current-password") + '" minlength="10" placeholder="Minimal 10 karakter"></label>' +
+    (needsSetup ? "new-password" : "current-password") + '" minlength="10" placeholder="' + (needsSetup ? "Minimal 10 karakter" : "Password admin Anda") + '"></label>' +
     (needsSetup ? '<label>Ulangi password<input type="password" name="password2" required autocomplete="new-password" placeholder="Ketik ulang password"></label>' : "") +
     '<button class="btn btn-gold" type="submit">' + (needsSetup ? "Simpan & Masuk" : "Masuk") + "</button>" +
     '<button class="btn btn-ghost" type="button" id="adminAuthBack">Kembali ke Website</button></form></div>';
@@ -803,13 +801,13 @@ function renderAdminAuth(needsSetup) {
     const f = e.target, btn = f.querySelector("[type=submit]");
     const pw = f.elements.password.value;
     if (pw.length < 10) return toast("Password minimal 10 karakter.");
-    if (needsSetup && pw !== f.elements.password2.value) return toast("Pengulangan password tidak sama.");
+    if (needsSetup && pw !== f.elements.password2.value) return toast("Password ulangan tidak sama. Ketik ulang yang sama persis.");
     btn.disabled = true;
     try {
       const { data } = await post(needsSetup ? "/api/admin/setup" : "/api/admin/login", { password: pw });
-      if (!data.ok) throw new Error(data.error || "Gagal masuk. Periksa password Anda.");
+      if (!data.ok) throw new Error(data.error || "Belum bisa masuk. Cek password, lalu coba lagi.");
       adminCsrf = data.csrf || "";
-      toast(needsSetup ? "Password admin tersimpan. Selamat datang." : "Selamat datang kembali.");
+      toast(needsSetup ? "Password tersimpan. Anda sudah masuk." : "Anda sudah masuk panel admin.");
       await loadAdminData();
     } catch (err) { toast(err.message); }
     finally { btn.disabled = false; }
@@ -817,7 +815,7 @@ function renderAdminAuth(needsSetup) {
 }
 async function loadAdminData() {
   const { data } = await api("/api/admin/data");
-  if (!data || !data.ok) { renderAdminAuth(false); toast("Sesi berakhir. Silakan masuk lagi."); return; }
+  if (!data || !data.ok) { renderAdminAuth(false); toast("Login sudah berakhir. Masuk lagi dengan password admin."); return; }
   adminData = data;
   $("#adminAuth").innerHTML = "";
   $("#adminApp").classList.remove("hidden");
@@ -831,7 +829,7 @@ function renderAdminTabs() {
 }
 async function adminPost(path, body, successMsg) {
   const { data } = await post(path, body, adminCsrf);
-  if (!data.ok) throw new Error(data.error || "Gagal menyimpan. Coba lagi.");
+  if (!data.ok) throw new Error(data.error || "Belum tersimpan. Coba lagi.");
   if (successMsg) toast(successMsg);
   await loadAdminData();
   refreshSite(true);
@@ -839,7 +837,7 @@ async function adminPost(path, body, successMsg) {
 }
 function waToLead(lead, text) {
   const num = digits(lead.whatsapp);
-  if (!num) return toast("Nomor WhatsApp lead ini tidak tersedia.");
+  if (!num) return toast("Nomor WhatsApp calon klien ini kosong.");
   window.open("https://wa.me/" + (num.startsWith("0") ? "62" + num.slice(1) : num) + "?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
 
@@ -861,25 +859,26 @@ function renderAdminTab() {
     const samplePhotos = (d.portfolio || []).some((x) => /contoh/i.test(x.title || "") || /pexels\.com/.test(x.img || ""));
     const checklist = [
       ["Password admin sudah dibuat", true],
-      ["Nomor WhatsApp owner terisi", !!digits(st.whatsapp)],
-      ["Instagram terisi", !!st.instagram],
-      ["Area layanan terisi", !!st.area && !/dapat diatur/i.test(st.area)],
-      ["Foto portofolio asli (bukan contoh)", !samplePhotos && (d.portfolio || []).length > 0],
-      ["Harga paket asli (tanpa label contoh)", !(d.packages || []).some((x) => /contoh/i.test(x.desc || ""))],
+      ["WhatsApp Farida terisi (tab Pengaturan)", !!digits(st.whatsapp)],
+      ["Instagram terisi (tab Pengaturan, boleh menyusul)", !!st.instagram],
+      ["Area layanan terisi (tab Pengaturan)", !!st.area && !/dapat diatur/i.test(st.area)],
+      ["Foto portofolio sudah foto asli, bukan contoh (tab Konten)", !samplePhotos && (d.portfolio || []).length > 0],
+      ["Harga paket sudah harga asli, kata contoh dihapus (tab Konten)", !(d.packages || []).some((x) => /contoh/i.test(x.desc || ""))],
+      ["Testimoni sudah kata pengantin asli, bukan contoh (tab Konten)", (d.testimonials || []).length > 0 && !(d.testimonials || []).some((x) => /contoh/i.test((x.name || "") + " " + (x.text || "") + " " + (x.event || "")))],
     ];
     const readyCount = checklist.filter((x) => x[1]).length;
     c.innerHTML =
-      '<div class="panel launch-check"><h3>Checklist Kesiapan Launching — ' + readyCount + "/" + checklist.length + "</h3>" +
+      '<div class="panel launch-check"><h3>Sebelum link disebar — ' + readyCount + "/" + checklist.length + "</h3>" +
       checklist.map((x) => '<div class="check-row ' + (x[1] ? "done" : "todo") + '"><span>' + (x[1] ? "✓" : "○") + "</span>" + x[0] + "</div>").join("") +
-      (readyCount < checklist.length ? '<p class="muted">Selesaikan yang belum tercentang sebelum link disebar ke calon client.</p>' : '<p class="muted">Siap disebar ke calon client.</p>') + "</div>" +
-      (!digits(st.whatsapp) ? '<div class="warn-box">Nomor WhatsApp owner belum diatur. Tombol WhatsApp di website akan mengarahkan pengunjung ke form booking. Atur di tab Pengaturan.</div>' : "") +
+      (readyCount < checklist.length ? '<p class="muted">Yang belum tercentang masih contoh atau kosong. Selesaikan dulu sebelum link disebar.</p>' : '<p class="muted">Semua tercentang. Link siap disebar.</p>') + "</div>" +
+      (!digits(st.whatsapp) ? '<div class="warn-box">WhatsApp Farida belum terisi. Tombol WhatsApp di website hanya mengantar pengunjung ke form booking. Isi nomornya di tab Pengaturan.</div>' : "") +
       '<div class="kpi-grid">' +
-      '<div class="kpi"><b>' + newLeads + "</b><span>Lead baru</span></div>" +
-      '<div class="kpi"><b>' + activeHolds + "</b><span>Hold aktif</span></div>" +
+      '<div class="kpi"><b>' + newLeads + "</b><span>Calon klien baru</span></div>" +
+      '<div class="kpi"><b>' + activeHolds + "</b><span>Tanggal sedang ditahan</span></div>" +
       '<div class="kpi"><b>' + bookings.length + "</b><span>Total booking</span></div>" +
-      '<div class="kpi"><b>' + fmtRp(revenue) + "</b><span>Pendapatan DP / lunas</span></div>" +
-      '<div class="kpi"><b>' + followToday + "</b><span>Follow-up hari ini</span></div></div>" +
-      '<div class="panel"><h3>Pipeline Lead</h3>' +
+      '<div class="kpi"><b>' + fmtRp(revenue) + "</b><span>Uang DP / lunas masuk</span></div>" +
+      '<div class="kpi"><b>' + followToday + "</b><span>Perlu dihubungi hari ini</span></div></div>" +
+      '<div class="panel"><h3>Calon klien per tahap</h3>' +
       LEAD_STATUSES.map((s) => {
         const n = leads.filter((l) => l.status === s).length;
         return '<div class="pipeline-row"><span>' + s + '</span><div class="pipeline-bar"><i style="width:' +
@@ -889,38 +888,38 @@ function renderAdminTab() {
       (bookings.filter((b) => b.date >= today && b.status !== "Batal").sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 5)
         .map((b) => '<div class="admin-card"><h4>' + esc(b.name) + '</h4><div class="admin-meta">' + fmtDateID(b.date) +
           " · " + esc(b.package_name || "") + ' · <span class="badge">' + esc(b.status) + "</span></div></div>").join("") ||
-        '<p class="muted">Belum ada booking mendatang.</p>') + "</div>";
+        '<p class="muted">Belum ada booking tanggal mendatang.</p>') + "</div>";
   }
 
   if (adminTab === "lead") {
-    c.innerHTML = '<div class="panel"><h3>Lead</h3>' + ((d.leads || []).length ? (d.leads || []).map((l) =>
-      '<div class="admin-card"><h4>' + esc(l.name || "(Tanpa nama)") + ' <span class="badge">' + esc(l.status || "Baru") + "</span></h4>" +
-      '<div class="admin-meta">' + esc(l.whatsapp || "-") + " · Sumber: " + esc(l.source || "-") +
+    c.innerHTML = '<div class="panel"><h3>Calon Klien</h3>' + ((d.leads || []).length ? (d.leads || []).map((l) =>
+      '<div class="admin-card"><h4>' + esc(l.name || "(Nama kosong)") + ' <span class="badge">' + esc(l.status || "Baru") + "</span></h4>" +
+      '<div class="admin-meta">' + esc(l.whatsapp || "-") + " · Masuk dari: " + esc(l.source || "-") +
       (l.referral_code ? " · Referral: " + esc(l.referral_code) : "") +
       (l.created_at ? " · " + esc(String(l.created_at).slice(0, 10)) : "") + "</div>" +
       (l.context ? "<p>" + esc(l.context) + "</p>" : "") +
       '<form class="admin-form" data-lead-form="' + esc(l.id) + '">' +
       '<label>Status<select name="status">' + LEAD_STATUSES.map((s) =>
         '<option' + (s === l.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label>" +
-      '<label>Follow-up berikutnya<input type="date" name="follow_up_at" value="' + esc(String(l.follow_up_at || "").slice(0, 10)) + '"></label>' +
+      '<label>Tanggal hubungi lagi<input type="date" name="follow_up_at" value="' + esc(String(l.follow_up_at || "").slice(0, 10)) + '"></label>' +
       '<label>Catatan<input name="notes" value="' + esc(l.notes || "") + '" placeholder="Catatan admin"></label>' +
       '<div class="full row-gap"><button class="btn btn-gold btn-sm" type="submit">Simpan</button>' +
-      '<button class="btn btn-outline btn-sm" type="button" data-fu="h1">Template WA H+1</button>' +
-      '<button class="btn btn-outline btn-sm" type="button" data-fu="h7">Template WA H+7</button></div></form></div>'
-    ).join("") : '<p class="muted">Belum ada lead. Lead masuk dari kuis dan form website.</p>') + "</div>";
+      '<button class="btn btn-outline btn-sm" type="button" data-fu="h1">Kirim WA Besok (H+1)</button>' +
+      '<button class="btn btn-outline btn-sm" type="button" data-fu="h7">Kirim WA Seminggu Lagi (H+7)</button></div></form></div>'
+    ).join("") : '<p class="muted">Belum ada calon klien. Nama masuk dari hasil kuis yang diisi nama dan WhatsApp.</p>') + "</div>";
     $$("[data-lead-form]").forEach((form) => {
       const lead = (d.leads || []).find((l) => String(l.id) === form.dataset.leadForm);
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         try { await adminPost("/api/admin/lead", { id: lead.id, status: form.elements.status.value,
-          follow_up_at: form.elements.follow_up_at.value, notes: form.elements.notes.value }, "Lead diperbarui."); }
+          follow_up_at: form.elements.follow_up_at.value, notes: form.elements.notes.value }, "Data calon klien tersimpan."); }
         catch (err) { toast(err.message); }
       });
       $$("[data-fu]", form).forEach((b) => b.addEventListener("click", () => {
         const name = lead.name || "Kak";
         const text = b.dataset.fu === "h1"
-          ? "Halo " + name + ", terima kasih sudah menghubungi FARIDA BRIDAL kemarin. Apakah ada yang ingin ditanyakan tentang look/paketnya? Tanggal acara Kakak masih kami perhatikan ketersediaannya. — Farida"
-          : "Halo " + name + ", seminggu ini tanggal-tanggal cantik mulai terisi. Bila Kakak berkenan, kami bisa amankan tanggalnya 24 jam tanpa DP dulu, atau jadwalkan trial makeup. — Farida, FARIDA BRIDAL";
+          ? "Halo " + name + ", ini Farida dari FARIDA BRIDAL. Terima kasih sudah mengisi kuis look di website. Tanggal acara Kakak kapan? Saya cek dulu kosong atau tidak, lalu saya kirim harga finalnya."
+          : "Halo " + name + ", ini Farida dari FARIDA BRIDAL. Saya menanyakan lagi soal makeup pengantin Kakak. Bila tanggalnya sudah ada, saya bisa tahan 24 jam tanpa DP dulu, atau kita jadwalkan trial makeup. Tanggalnya kapan ya?";
         waToLead(lead, text);
       }));
     });
@@ -933,7 +932,7 @@ function renderAdminTab() {
       " · " + esc(b.look || "") + " · Paket " + esc(b.package_name || "") + "</div>" +
       '<div class="admin-meta">Pendamping ' + (b.companions || 0) + " · Trial " + (b.trial ? "ya" : "tidak") +
       (b.referral_code ? " · Referral " + esc(b.referral_code) : "") +
-      " · Estimasi " + fmtRp(b.estimate) + " · DP jatuh tempo " + fmtRp(b.dp_due) + "</div>" +
+      " · Perkiraan total " + fmtRp(b.estimate) + " · DP yang harus masuk " + fmtRp(b.dp_due) + "</div>" +
       (b.notes ? "<p>" + esc(b.notes) + "</p>" : "") +
       '<form class="admin-form" data-booking-form="' + esc(b.id) + '">' +
       '<label>Status<select name="status">' + BOOKING_STATUSES.map((s) =>
@@ -941,51 +940,51 @@ function renderAdminTab() {
       '<label>DP dibayar (Rp)<input type="number" name="dp_paid" min="0" value="' + Number(b.dp_paid || 0) + '"></label>' +
       '<label>Catatan<input name="notes" value="' + esc(b.admin_notes || "") + '"></label>' +
       '<div class="full row-gap"><button class="btn btn-gold btn-sm" type="submit">Simpan</button>' +
-      '<button class="btn btn-outline btn-sm" type="button" data-bk-wa>WhatsApp Klien</button></div></form></div>'
-    ).join("") : '<p class="muted">Belum ada booking.</p>') + "</div>";
+      '<button class="btn btn-outline btn-sm" type="button" data-bk-wa>Chat WhatsApp Klien</button></div></form></div>'
+    ).join("") : '<p class="muted">Belum ada booking masuk.</p>') + "</div>";
     $$("[data-booking-form]").forEach((form) => {
       const bk = (d.bookings || []).find((b) => String(b.id) === form.dataset.bookingForm);
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         try { await adminPost("/api/admin/booking", { id: bk.id, status: form.elements.status.value,
-          dp_paid: Number(form.elements.dp_paid.value || 0), notes: form.elements.notes.value }, "Booking diperbarui."); }
+          dp_paid: Number(form.elements.dp_paid.value || 0), notes: form.elements.notes.value }, "Booking tersimpan."); }
         catch (err) { toast(err.message); }
       });
       $("[data-bk-wa]", form).addEventListener("click", () => waToLead(bk,
-        "Halo " + bk.name + ", ini Farida dari FARIDA BRIDAL terkait booking " + (bk.code || "") + " tanggal " +
-        fmtDateID(bk.date) + " paket " + (bk.package_name || "") + ". Status saat ini: " + (bk.status || "Baru") + "."));
+        "Halo " + bk.name + ", ini Farida dari FARIDA BRIDAL soal booking " + (bk.code || "") + " tanggal " +
+        fmtDateID(bk.date) + " paket " + (bk.package_name || "") + ". Statusnya sekarang: " + (bk.status || "Baru") + ". Ada yang ingin Kakak tanyakan?"));
     });
   }
 
   if (adminTab === "hold") {
-    c.innerHTML = '<div class="panel"><h3>Penahanan Tanggal (Hold)</h3>' + ((d.holds || []).length ? (d.holds || []).map((h) =>
+    c.innerHTML = '<div class="panel"><h3>Tanggal yang Ditahan</h3>' + ((d.holds || []).length ? (d.holds || []).map((h) =>
       '<div class="admin-card"><h4>' + esc(h.name) + ' <span class="badge">' + esc(h.status || "Aktif") + "</span></h4>" +
       '<div class="admin-meta">Kode ' + esc(h.code || "-") + " · " + esc(h.whatsapp || "") + " · " + fmtDateID(h.date) +
       " · Paket " + esc(h.package_name || "-") + "</div>" +
       (h.expires_at ? '<div class="countdown" data-hold-countdown="' + esc(h.expires_at) + '"></div>' : "") +
       '<div class="row-gap" style="margin-top:12px">' +
-      '<button class="btn btn-outline btn-sm" type="button" data-hold-action="extend" data-id="' + esc(h.id) + '">Perpanjang 24 Jam</button>' +
+      '<button class="btn btn-outline btn-sm" type="button" data-hold-action="extend" data-id="' + esc(h.id) + '">Tambah 24 Jam</button>' +
       '<button class="btn btn-gold btn-sm" type="button" data-hold-action="convert" data-id="' + esc(h.id) + '">Jadikan Booking</button>' +
-      '<button class="btn btn-danger btn-sm" type="button" data-hold-action="release" data-id="' + esc(h.id) + '">Lepas</button>' +
+      '<button class="btn btn-danger btn-sm" type="button" data-hold-action="release" data-id="' + esc(h.id) + '">Lepas Tanggal</button>' +
       '<button class="btn btn-outline btn-sm" type="button" data-hold-wa="' + esc(h.id) + '">WhatsApp Klien</button></div></div>'
-    ).join("") : '<p class="muted">Belum ada penahanan tanggal.</p>') + "</div>";
+    ).join("") : '<p class="muted">Belum ada tanggal yang ditahan.</p>') + "</div>";
     $$("[data-hold-countdown]").forEach((el) => {
       const tick = () => {
         const ms = Number(el.dataset.holdCountdown) - Date.now();
-        el.textContent = ms <= 0 ? "Sudah berakhir"
-          : "Berakhir dalam " + Math.floor(ms / 3600000) + " jam " + Math.floor(ms % 3600000 / 60000) + " menit";
+        el.textContent = ms <= 0 ? "Waktu tahan sudah habis"
+           : "Habis dalam " + Math.floor(ms / 3600000) + " jam " + Math.floor(ms % 3600000 / 60000) + " menit";
       };
       tick(); setInterval(tick, 60000);
     });
     $$("[data-hold-wa]").forEach((b) => b.addEventListener("click", () => {
       const h = (d.holds || []).find((x) => String(x.id) === b.dataset.holdWa);
       if (h) waToLead(h, "Halo " + h.name + ", ini Farida dari FARIDA BRIDAL. Tanggal " + fmtDateID(h.date) +
-        " sedang kami tahan untuk Kakak (kode " + (h.code || "") + "). Bila berkenan, kita lanjutkan ke booking agar tanggalnya terkunci.");
+        " sedang saya tahan untuk Kakak (kode " + (h.code || "") + "). Supaya tanggalnya resmi terkunci, lanjut booking dan DP ya. Saya kirim cara bayarnya di sini.");
     }));
     $$("[data-hold-action]").forEach((b) => b.addEventListener("click", async () => {
-      const labels = { extend: "Hold diperpanjang.", convert: "Hold dijadikan booking.", release: "Hold dilepas." };
-      if (b.dataset.holdAction === "release" && !confirm("Lepas penahanan tanggal ini?")) return;
-      if (b.dataset.holdAction === "convert" && !confirm("Jadikan hold ini booking? Tanggal akan terkunci untuk klien ini.")) return;
+      const labels = { extend: "Waktu tahan ditambah 24 jam.", convert: "Sudah dijadikan booking.", release: "Tanggal sudah dilepas." };
+      if (b.dataset.holdAction === "release" && !confirm("Lepas tanggal ini? Tanggalnya jadi kosong lagi untuk orang lain.")) return;
+      if (b.dataset.holdAction === "convert" && !confirm("Jadikan tahan tanggal ini booking? Tanggalnya terkunci untuk klien ini.")) return;
       b.disabled = true;
       try { await adminPost("/api/admin/hold", { id: b.dataset.id, action: b.dataset.holdAction }, labels[b.dataset.holdAction]); }
       catch (err) { toast(err.message); b.disabled = false; }
@@ -994,23 +993,23 @@ function renderAdminTab() {
 
   if (adminTab === "kalender") {
     c.innerHTML = '<div class="panel"><h3>Blokir Tanggal</h3>' +
-      '<p class="muted">Tanggal terblokir tampil sebagai “Penuh” di kalender website.</p>' +
+      '<p class="muted">Tanggal yang diblokir tampil “Penuh” di website dan tidak bisa dipilih pengunjung.</p>' +
       '<form class="admin-form" id="blockedForm"><label>Tanggal<input type="date" name="date" required></label>' +
-      '<label>Catatan<input name="note" placeholder="Contoh: Libur / acara keluarga"></label>' +
+      '<label>Catatan<input name="note" placeholder="Contoh: Libur, acara keluarga"></label>' +
       '<div><button class="btn btn-gold btn-sm" type="submit" style="margin-top:24px">Blokir Tanggal</button></div></form>' +
       '<div style="margin-top:20px">' + ((d.blocked || []).length ? (d.blocked || []).map((b) =>
         '<div class="admin-card"><h4>' + fmtDateID(b.date) + '</h4><div class="admin-meta">' + esc(b.note || "-") + "</div>" +
         '<button class="btn btn-danger btn-sm" type="button" data-del-blocked="' + esc(b.id) + '">Hapus Blokir</button></div>').join("")
-        : '<p class="muted">Tidak ada tanggal terblokir.</p>') + "</div></div>";
+        : '<p class="muted">Tidak ada tanggal yang diblokir.</p>') + "</div></div>";
     $("#blockedForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
-      try { await adminPost("/api/admin/save", { entity: "blocked", item: { date: f.elements.date.value, note: f.elements.note.value } }, "Tanggal diblokir."); }
+      try { await adminPost("/api/admin/save", { entity: "blocked", item: { date: f.elements.date.value, note: f.elements.note.value } }, "Tanggal diblokir. Di website tampil Penuh."); }
       catch (err) { toast(err.message); }
     });
     $$("[data-del-blocked]").forEach((b) => b.addEventListener("click", async () => {
-      if (!confirm("Hapus blokir tanggal ini? Tanggal akan tampil tersedia lagi.")) return;
-      try { await adminPost("/api/admin/delete", { entity: "blocked", id: b.dataset.delBlocked }, "Blokir dihapus."); }
+      if (!confirm("Buka blokir tanggal ini? Tanggalnya tampil tersedia lagi di website.")) return;
+      try { await adminPost("/api/admin/delete", { entity: "blocked", id: b.dataset.delBlocked }, "Blokir dibuka. Tanggal tampil tersedia lagi."); }
       catch (err) { toast(err.message); }
     }));
   }
@@ -1022,16 +1021,16 @@ function renderAdminTab() {
 /* ---------- Admin: konten CRUD ---------- */
 const ENTITY_DEFS = [
   { entity: "package", title: "Paket", listKey: "packages", fields: [
-    ["name", "Nama paket", "text"], ["price", "Harga (Rp)", "number"], ["desc", "Deskripsi", "text"],
-    ["features", "Fitur (satu per baris)", "lines"], ["included_companions", "Pendamping termasuk paket (orang)", "number"], ["sort", "Urutan", "number"],
-    ["featured", "Unggulan", "check"], ["active", "Aktif", "check"] ] },
-  { entity: "addon", title: "Add-on", listKey: "addons", fields: [
-    ["name", "Nama add-on", "text"], ["price", "Harga (Rp)", "number"], ["active", "Aktif", "check"] ] },
+    ["name", "Nama paket", "text"], ["price", "Harga (Rp)", "number"], ["desc", "Keterangan paket (tulis kata contoh bila harga belum asli)", "text"],
+    ["features", "Fitur (satu per baris)", "lines"], ["included_companions", "Pendamping makeup yang sudah termasuk paket (orang)", "number"], ["sort", "Urutan", "number"],
+    ["featured", "Tandai sebagai pilihan Farida", "check"], ["active", "Aktif", "check"] ] },
+  { entity: "addon", title: "Tambahan (Add-on)", listKey: "addons", fields: [
+    ["name", "Nama tambahan", "text"], ["price", "Harga (Rp)", "number"], ["active", "Aktif", "check"] ] },
   { entity: "portfolio", title: "Portofolio", listKey: "portfolio", fields: [
     ["title", "Judul", "text"], ["category", "Kategori", "category"], ["img", "URL foto", "image"],
     ["sort", "Urutan", "number"], ["active", "Aktif", "check"] ] },
   { entity: "testimonial", title: "Testimoni", listKey: "testimonials", fields: [
-    ["name", "Nama", "text"], ["event", "Acara", "text"], ["text", "Isi testimoni", "textarea"], ["active", "Aktif", "check"] ] },
+    ["name", "Nama pengantin asli", "text"], ["event", "Acara", "text"], ["text", "Kata pengantin (tulis contoh bila belum asli)", "textarea"], ["active", "Aktif", "check"] ] },
   { entity: "faq", title: "FAQ", listKey: "faqs", fields: [
     ["q", "Pertanyaan", "text"], ["a", "Jawaban", "textarea"], ["active", "Aktif", "check"] ] },
   { entity: "referral", title: "Referral Bridal Circle", listKey: "referrals", fields: [
@@ -1048,9 +1047,9 @@ function fieldHtml([key, label, type], item) {
     PF_CATS.slice(1).map((cat) => '<option' + (cat === v ? " selected" : "") + ">" + cat + "</option>").join("") + "</select></label>";
   if (type === "image") return '<label class="full">' + label + '<input name="' + key + '" value="' + esc(v || "") + '" placeholder="https://…">' +
     '<span class="upload-box"><span class="upload-preview' + (v ? " has-photo" : "") + '">' +
-    (v ? '<img src="' + esc(v) + '" alt="Pratinjau foto">' : '<span class="upload-placeholder">Pratinjau foto</span>') + "</span>" +
+    (v ? '<img src="' + esc(v) + '" alt="Pratinjau foto">' : '<span class="upload-placeholder">Belum ada foto</span>') + "</span>" +
     '<span class="upload-meta"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload-for="' + key + '">' +
-    '<small class="muted">Foto ideal: potret 4:5, minimal 1080px, JPG/PNG/WebP. Foto otomatis dikompresi halus agar website tetap cepat.</small>' +
+    '<small class="muted">Foto terbaik: tegak 4:5, lebar minimal 1080px, JPG/PNG/WebP. Foto diperkecil otomatis supaya website tetap cepat. Setelah unggah, klik Simpan.</small>' +
     '<span class="upload-progress" aria-hidden="true"><i></i></span>' +
     '<small class="upload-status" role="status"></small></span></span></label>';
   return "<label>" + label + '<input name="' + key + '" type="' + type + '" value="' + esc(v == null ? "" : v) + '"></label>';
@@ -1060,8 +1059,8 @@ function renderAdminContent(c, d) {
     const items = d[def.listKey] || [];
     return '<div class="panel"><h3>' + def.title + "</h3>" +
       items.map((item) =>
-        '<div class="admin-card"><h4>' + esc(item.name || item.title || item.q || item.code || "(tanpa judul)") +
-        (def.entity === "referral" ? ' <span class="badge">Lead ' + (item.lead_count || 0) + " · Booking " + (item.booking_count || 0) + "</span>" : "") +
+        '<div class="admin-card"><h4>' + esc(item.name || item.title || item.q || item.code || "(Judul kosong)") +
+        (def.entity === "referral" ? ' <span class="badge">Calon klien ' + (item.lead_count || 0) + " · Booking " + (item.booking_count || 0) + "</span>" : "") +
         (item.active === false || item.active === 0 ? ' <span class="badge">Nonaktif</span>' : "") + "</h4>" +
         (def.entity === "portfolio" && item.img ? '<img src="' + esc(item.img) + '" alt="" style="max-height:140px;border-radius:10px">' : "") +
         '<form class="admin-form" data-entity-form="' + def.entity + '" data-id="' + esc(item.id) + '">' +
@@ -1085,8 +1084,8 @@ function renderAdminContent(c, d) {
       const status = box ? $(".upload-status", box) : null;
       const setProgress = (pct, msg) => { if (bar) bar.style.width = pct + "%"; if (status) status.textContent = msg; };
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-        setProgress(0, "Format belum didukung. Gunakan JPG, PNG, atau WebP (foto HEIC iPhone ubah dulu ke JPG).");
-        toast("Format foto belum didukung. Gunakan JPG, PNG, atau WebP."); return;
+        setProgress(0, "Format foto belum bisa. Pakai JPG, PNG, atau WebP. Foto HEIC dari iPhone ubah dulu ke JPG.");
+        toast("Format foto belum bisa. Pakai JPG, PNG, atau WebP."); return;
       }
       if (file.size > 15 * 1024 * 1024) { setProgress(0, "Foto terlalu besar (maksimal 15MB)."); toast("Foto terlalu besar, maksimal 15MB."); return; }
       // Pratinjau instan sebelum kompresi selesai.
@@ -1107,11 +1106,11 @@ function renderAdminContent(c, d) {
           preview.innerHTML = '<img src="' + esc(data.url) + '" alt="Pratinjau foto">';
           preview.classList.remove("reveal-photo"); void preview.offsetWidth; preview.classList.add("reveal-photo");
         }
-        setProgress(100, "Foto terunggah. Klik Simpan untuk menerapkannya di website.");
-        toast("Foto terunggah. Klik Simpan untuk menerapkannya.");
+        setProgress(100, "Foto masuk. Klik Simpan supaya tampil di website.");
+        toast("Foto masuk. Klik Simpan supaya tampil di website.");
       } catch (err) {
         if (preview) preview.classList.remove("uploading");
-        setProgress(0, err.message || "Unggahan gagal. Coba lagi.");
+        setProgress(0, err.message || "Foto belum masuk. Coba lagi.");
         toast(err.message);
       }
     }));
@@ -1132,8 +1131,8 @@ function renderAdminContent(c, d) {
     });
     const del = $("[data-entity-delete]", form);
     if (del) del.addEventListener("click", async () => {
-      if (!confirm("Hapus item ini?")) return;
-      try { await adminPost("/api/admin/delete", { entity: def.entity, id: form.dataset.id }, "Item dihapus."); }
+      if (!confirm("Hapus ini? Isinya hilang dari website.")) return;
+      try { await adminPost("/api/admin/delete", { entity: def.entity, id: form.dataset.id }, "Sudah dihapus dari website."); }
       catch (err) { toast(err.message); }
     });
   });
@@ -1170,7 +1169,7 @@ function compressImage(file) {
       }
       resolve(dataUrl);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("File gambar tidak dapat dibaca.")); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Foto tidak terbaca. Coba foto lain.")); };
     img.src = url;
   });
 }
@@ -1179,30 +1178,30 @@ function compressImage(file) {
 function renderAdminSettings(c, d) {
   const s = d.settings || {};
   c.innerHTML =
-    (!digits(s.whatsapp) ? '<div class="warn-box"><strong>Perhatian:</strong> nomor WhatsApp owner kosong. Semua tombol WhatsApp di website akan mengarahkan pengunjung ke form booking sampai nomor diisi di bawah ini.</div>' : "") +
+    (!digits(s.whatsapp) ? '<div class="warn-box"><strong>Isi dulu:</strong> WhatsApp Farida masih kosong. Tombol WhatsApp di website hanya mengantar pengunjung ke form booking sampai nomor di bawah ini diisi.</div>' : "") +
     '<div class="panel"><h3>Pengaturan Website</h3><form class="admin-form" id="settingsForm">' +
-    '<label>WhatsApp owner<input name="whatsapp" inputmode="tel" value="' + esc(s.whatsapp || "") + '" placeholder="628xxxxxxxxxx"></label>' +
-    '<label>Instagram<input name="instagram" value="' + esc(s.instagram || "") + '" placeholder="@farida.bridal"></label>' +
-    '<label>Area layanan<input name="area" value="' + esc(s.area || "") + '" placeholder="Contoh: Manado & sekitarnya"></label>' +
-    '<label class="full">Tagline<textarea name="tagline" rows="2">' + esc(s.tagline || "") + "</textarea></label>" +
-    '<label>Kredit trial (Rp)<input name="trial_credit" type="number" min="0" value="' + Number(s.trial_credit || 750000) + '"></label>' +
-    '<label>DP (%)<input name="dp_percent" type="number" min="0" max="100" value="' + Number(s.dp_percent || 30) + '"></label>' +
-    '<label class="check"><input type="checkbox" name="trial_active"' + (s.trial_active ? " checked" : "") + "> Kredit trial aktif</label>" +
-    '<label>Harga pendamping / orang (Rp)<input name="companion_price" type="number" min="0" value="' + Number(s.companion_price || 350000) + '"></label>' +
-    '<label class="full">Teks Bridal Circle<textarea name="bridal_circle_text" rows="3">' + esc(s.bridal_circle_text || "") + "</textarea></label>" +
-    '<div class="full"><h4>Foto Utama Website</h4><p class="muted">Ganti foto hero dengan foto asli Farida. Kosongkan untuk memakai foto contoh bawaan.</p></div>' +
-    fieldHtml(["hero_img", "Foto hero utama (URL atau unggah)", "image"], s) +
-    fieldHtml(["hero_secondary_img", "Foto hero kecil (URL atau unggah)", "image"], s) +
+    '<label>WhatsApp Farida<input name="whatsapp" inputmode="tel" value="' + esc(s.whatsapp || "") + '" placeholder="628xxxxxxxxxx"></label>' +
+    '<label>Instagram<input name="instagram" value="' + esc(s.instagram || "") + '" placeholder="Contoh: @namaakun (kosongkan bila belum ada)"></label>' +
+    '<label>Area layanan<input name="area" value="' + esc(s.area || "") + '" placeholder="Contoh: MANADO AREA"></label>' +
+    '<label class="full">Kalimat pembuka di bawah judul utama<textarea name="tagline" rows="2">' + esc(s.tagline || "") + "</textarea></label>" +
+    '<label>Pengurang DP dari trial (Rp)<input name="trial_credit" type="number" min="0" value="' + Number(s.trial_credit || 750000) + '"></label>' +
+    '<label>DP dari total (%)<input name="dp_percent" type="number" min="0" max="100" value="' + Number(s.dp_percent || 30) + '"></label>' +
+    '<label class="check"><input type="checkbox" name="trial_active"' + (s.trial_active ? " checked" : "") + "> Trial mengurangi DP</label>" +
+    '<label>Harga makeup pendamping per orang (Rp)<input name="companion_price" type="number" min="0" value="' + Number(s.companion_price || 350000) + '"></label>' +
+    '<label class="full">Teks ajakan referral Bridal Circle<textarea name="bridal_circle_text" rows="3">' + esc(s.bridal_circle_text || "") + "</textarea></label>" +
+    '<div class="full"><h4>Foto Utama Website</h4><p class="muted">Ini foto besar di halaman depan. Ganti dengan foto asli Farida. Bila dikosongkan, foto contoh bawaan yang tampil.</p></div>' +
+    fieldHtml(["hero_img", "Foto besar halaman depan (tempel link atau unggah)", "image"], s) +
+    fieldHtml(["hero_secondary_img", "Foto kecil halaman depan (tempel link atau unggah)", "image"], s) +
     '<div class="full"><button class="btn btn-gold" type="submit">Simpan Pengaturan</button></div></form></div>' +
-    '<div class="panel"><h3>Panduan Link Bio &amp; QR</h3>' +
-    "<p>Pasang alamat website ini di bio Instagram dan WhatsApp Business, lalu buat QR code dari alamat yang sama untuk dicetak di kartu nama / booth. Arahkan calon klien ke bagian <strong>Cek Tanggal</strong> dan <strong>Kuis Signature Look</strong> — keduanya menghasilkan lead yang masuk ke tab Lead.</p>" +
+    '<div class="panel"><h3>Cara menyebar link website</h3>' +
+    "<p>1. Salin link website di bawah. 2. Tempel di bio WhatsApp Business, dan di bio Instagram bila akunnya sudah dibuat. 3. Buat QR dari link yang sama untuk kartu nama. 4. Arahkan calon klien ke <strong>Cek Tanggal</strong> dan <strong>Kuis Look</strong>. Nama dari kuis masuk ke tab Calon Klien.</p>" +
     '<div class="row-gap"><button class="btn btn-outline btn-sm" type="button" id="copySiteLink">Salin Link Website</button>' +
-    '<button class="btn btn-outline btn-sm" type="button" id="copyQuizLink">Salin Link Kuis Look</button></div></div>' +
+    '<button class="btn btn-outline btn-sm" type="button" id="copyQuizLink">Salin Link Kuis</button></div></div>' +
     '<div class="panel"><h3>Ganti Password</h3><form class="admin-form" id="passwordForm">' +
     '<label>Password saat ini<input type="password" name="current" required autocomplete="current-password"></label>' +
     '<label>Password baru<input type="password" name="next" required minlength="10" autocomplete="new-password" placeholder="Minimal 10 karakter"></label>' +
     '<div><button class="btn btn-gold btn-sm" type="submit" style="margin-top:24px">Ganti Password</button></div></form></div>' +
-    ((d.audit_log || []).length ? '<div class="panel"><h3>Aktivitas Terakhir</h3>' +
+    ((d.audit_log || []).length ? '<div class="panel"><h3>Catatan perubahan terakhir</h3>' +
       (d.audit_log || []).slice(0, 15).map((a) => '<div class="admin-meta">' + esc(String(a.ts || "").slice(0, 16).replace("T", " ")) + " · " +
         esc(a.action || "") + (a.detail ? " — " + esc(a.detail) : "") + "</div>").join("") + "</div>" : "");
 
@@ -1231,7 +1230,7 @@ function renderAdminSettings(c, d) {
     const bar = box ? $(".upload-progress i", box) : null;
     const status = box ? $(".upload-status", box) : null;
     const setProgress = (pct, msg) => { if (bar) bar.style.width = pct + "%"; if (status) status.textContent = msg; };
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setProgress(0, "Gunakan JPG, PNG, atau WebP."); toast("Format foto belum didukung."); return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setProgress(0, "Pakai JPG, PNG, atau WebP."); toast("Format foto belum bisa. Pakai JPG, PNG, atau WebP."); return; }
     if (preview) { preview.classList.add("has-photo", "uploading"); preview.innerHTML = '<img alt="Pratinjau foto baru">'; preview.querySelector("img").src = URL.createObjectURL(file); }
     setProgress(18, "Menyiapkan foto…");
     try {
@@ -1241,25 +1240,25 @@ function renderAdminSettings(c, d) {
       if (!data.ok) throw new Error(data.error || "Unggahan gagal.");
       $("#settingsForm").elements[input.dataset.uploadFor].value = data.url;
       if (preview) { preview.classList.remove("uploading"); preview.innerHTML = '<img src="' + esc(data.url) + '" alt="Pratinjau foto">'; preview.classList.add("reveal-photo"); }
-      setProgress(100, "Foto terunggah. Klik Simpan Pengaturan untuk menerapkannya.");
-      toast("Foto terunggah. Klik Simpan Pengaturan.");
+      setProgress(100, "Foto masuk. Klik Simpan Pengaturan supaya tampil di website.");
+      toast("Foto masuk. Klik Simpan Pengaturan.");
     } catch (err) { if (preview) preview.classList.remove("uploading"); setProgress(0, err.message); toast(err.message); }
   }));
   const copy = async (text, msg) => {
     try { await navigator.clipboard.writeText(text); toast(msg); }
-    catch (_) { toast("Gagal menyalin. Salin manual: " + text); }
+    catch (_) { toast("Belum tersalin. Salin manual: " + text); }
   };
-  $("#copySiteLink").addEventListener("click", () => copy(location.origin + "/", "Link website tersalin."));
-  $("#copyQuizLink").addEventListener("click", () => copy(location.origin + "/#kuis", "Link kuis tersalin."));
+  $("#copySiteLink").addEventListener("click", () => copy(location.origin + "/", "Link website tersalin. Tempel di bio atau chat."));
+  $("#copyQuizLink").addEventListener("click", () => copy(location.origin + "/#kuis", "Link kuis tersalin. Tempel di bio atau chat."));
   $("#passwordForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.elements.next.value.length < 10) return toast("Password baru minimal 10 karakter.");
+    if (f.elements.next.value.length < 10) return toast("Password baru minimal 10 karakter. Tambah huruf atau angka.");
     try {
       const { data } = await post("/api/admin/password",
         { current: f.elements.current.value, next: f.elements.next.value }, adminCsrf);
-      if (!data.ok) throw new Error(data.error || "Gagal mengganti password.");
-      f.reset(); toast("Password berhasil diganti.");
+      if (!data.ok) throw new Error(data.error || "Password belum terganti. Cek password saat ini.");
+      f.reset(); toast("Password sudah diganti. Pakai password baru saat masuk lagi.");
     } catch (err) { toast(err.message); }
   });
 }
